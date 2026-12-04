@@ -1024,16 +1024,39 @@ class _FullscreenQuickButton extends StatelessWidget {
   Widget build(BuildContext context) {
     return Obx(() {
       final fs = stateGlobal.fullscreen.value;
+      final maxed = stateGlobal.isMaximized.value;
+      final expanded = fs || maxed;
       return _IconMenuButton(
         icon: Icon(
-          fs ? Icons.fullscreen_exit_rounded : Icons.fullscreen_rounded,
+          expanded ? Icons.fullscreen_exit_rounded : Icons.fullscreen_rounded,
           color: Colors.white,
           size: 17,
         ),
-        tooltip: fs ? 'Sair da tela cheia' : 'Tela cheia',
-        onPressed: () => setFullscreen(!fs),
-        color: fs ? _ToolbarTheme.blueColor : _ToolbarTheme.inactiveColor,
-        hoverColor: fs
+        tooltip: fs
+            ? 'Sair da tela cheia'
+            : maxed
+                ? 'Restaurar tamanho da janela'
+                : 'Maximizar janela (mantém barra do Windows)',
+        onPressed: () async {
+          if (fs) {
+            setFullscreen(false);
+            return;
+          }
+          if (isWebDesktop) {
+            setFullscreen(!fs);
+            return;
+          }
+          final wc = WindowController.fromWindowId(stateGlobal.windowId);
+          if (await wc.isMaximized()) {
+            await wc.unmaximize();
+            stateGlobal.setMaximized(false);
+          } else {
+            await wc.maximize();
+            stateGlobal.setMaximized(true);
+          }
+        },
+        color: expanded ? _ToolbarTheme.blueColor : _ToolbarTheme.inactiveColor,
+        hoverColor: expanded
             ? _ToolbarTheme.hoverBlueColor
             : _ToolbarTheme.hoverInactiveColor,
       );

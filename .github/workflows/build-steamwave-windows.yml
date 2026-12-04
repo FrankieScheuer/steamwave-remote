@@ -6,7 +6,7 @@ on:
       release_tag:
         description: "GitHub Release tag (e.g. v1.5.3-steamwave.1)"
         required: false
-        default: "v1.5.3-steamwave.2"
+        default: "v1.5.3-steamwave.3"
   push:
     branches:
       - main
@@ -127,6 +127,7 @@ jobs:
           cd flutter
           flutter pub get
           flutter analyze --no-fatal-infos --no-fatal-warnings \
+            lib/common.dart \
             lib/consts.dart \
             lib/models/chat_model.dart \
             lib/desktop/pages/server_page.dart \
@@ -292,15 +293,15 @@ jobs:
       - name: Publish GitHub Release
         uses: softprops/action-gh-release@de2c0eb89ae2a093876385947365aca7b0e5f844 # v1
         with:
-          tag_name: ${{ inputs.release_tag || 'v1.5.3-steamwave.2' }}
-          name: "SteamWave Suporte (${{ inputs.release_tag || 'v1.5.3-steamwave.2' }})"
+          tag_name: ${{ inputs.release_tag || 'v1.5.3-steamwave.3' }}
+          name: "SteamWave Suporte (${{ inputs.release_tag || 'v1.5.3-steamwave.3' }})"
           body: |
             Cliente personalizado **SteamWave Suporte** baseado no RustDesk 1.5.3:
+            - **Janela maximizada (não cobre a barra de tarefas do Windows)** mantendo a tela completa do cliente ajustada (`adaptive`)
             - **Sem senha:** aprovação 100% por clique em **Aceitar / Aceitar como Admin** (estilo AnyDesk)
             - Servidor privado `steamwave.shop` e chave pública embutidos
-            - Tela remota em modo **Ajustar à tela inteira** (`adaptive`) por padrão (sem zoom)
             - Janela de Aceitar + Permissões + Chat / Transferência de Arquivos estilo AnyDesk
-            - Barra de sessão remota sempre visível com atalhos de 1 clique (Ajustar tela, Tela cheia, Arquivos)
+            - Barra de sessão remota sempre visível com atalhos de 1 clique (Ajustar tela, Maximizar janela, Arquivos)
           files: |
             ./DistOutput/SteamWave-Suporte-x64.exe
             ./DistOutput/SteamWave-Suporte-x64.exe.sha256

@@ -2066,9 +2066,12 @@ Future<bool> restoreWindowPosition(WindowType type,
         // If `<windowPositionMask>` in `<window>` is not set, the window will be centered.
         break;
       default:
-        // No need to change the position of a sub window if no position is saved,
-        // since the default position is already centered.
-        // https://github.com/rustdesk/rustdesk/blob/317639169359936f7f9f85ef445ec9774218772d/flutter/lib/utils/multi_window_manager.dart#L163
+        if (type == WindowType.RemoteDesktop && windowId != null) {
+          final wc = WindowController.fromWindowId(windowId);
+          Future.delayed(const Duration(milliseconds: 250), () async {
+            await wc.maximize();
+          });
+        }
         break;
     }
     return true;
@@ -2154,23 +2157,10 @@ Future<bool> restoreWindowPosition(WindowType type,
           await wc.setFrame(frame);
         }
       }
-      if (lpos.isFullscreen == true) {
-        if (!isMacOS) {
-          await restoreFrame();
-        }
-        // An duration is needed to avoid the window being restored after fullscreen.
-        Future.delayed(Duration(milliseconds: 300), () async {
-          if (kWindowId == windowId) {
-            stateGlobal.setFullscreen(true);
-          } else {
-            // If is not current window, we need to send a fullscreen message to `windowId`
-            DesktopMultiWindow.invokeMethod(
-                windowId, kWindowEventSetFullscreen, 'true');
-          }
-        });
-      } else if (lpos.isMaximized == true) {
+      if (lpos.isFullscreen == true || lpos.isMaximized == true) {
+        // SteamWave: never trap the operator in exclusive fullscreen covering the Windows taskbar.
+        // Always restore as a maximized normal window (keeps taskbar + tabs while fitting full remote screen).
         await restoreFrame();
-        // An duration is needed to avoid the window being restored after maximized.
         Future.delayed(Duration(milliseconds: 300), () async {
           await wc.maximize();
         });
