@@ -6,7 +6,7 @@ on:
       release_tag:
         description: "GitHub Release tag (e.g. v1.5.3-steamwave.1)"
         required: false
-        default: "v1.5.3-steamwave.1"
+        default: "v1.5.3-steamwave.2"
   push:
     branches:
       - main
@@ -292,10 +292,11 @@ jobs:
       - name: Publish GitHub Release
         uses: softprops/action-gh-release@de2c0eb89ae2a093876385947365aca7b0e5f844 # v1
         with:
-          tag_name: ${{ inputs.release_tag || 'v1.5.3-steamwave.1' }}
-          name: "SteamWave Suporte (${{ inputs.release_tag || 'v1.5.3-steamwave.1' }})"
+          tag_name: ${{ inputs.release_tag || 'v1.5.3-steamwave.2' }}
+          name: "SteamWave Suporte (${{ inputs.release_tag || 'v1.5.3-steamwave.2' }})"
           body: |
             Cliente personalizado **SteamWave Suporte** baseado no RustDesk 1.5.3:
+            - **Sem senha:** aprovação 100% por clique em **Aceitar / Aceitar como Admin** (estilo AnyDesk)
             - Servidor privado `steamwave.shop` e chave pública embutidos
             - Tela remota em modo **Ajustar à tela inteira** (`adaptive`) por padrão (sem zoom)
             - Janela de Aceitar + Permissões + Chat / Transferência de Arquivos estilo AnyDesk

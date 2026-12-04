@@ -4502,8 +4502,8 @@ lazy_static::lazy_static! {
             try_again: true,
         }), (LOGIN_MSG_NO_PASSWORD_ACCESS, LoginErrorMsgBox{
             msgtype: "wait-remote-accept-nook",
-            title: "Prompt",
-            text: "Please wait for the remote side to accept your session request...",
+            title: "Aguardando aprovação",
+            text: "Aguardando o cliente clicar em Aceitar na tela dele...",
             link: "",
             try_again: true,
         })]);
@@ -4746,7 +4746,7 @@ pub async fn handle_hash(
 
     lc.write().unwrap().password = password.clone();
 
-    let request_approval = lc.read().unwrap().skips_saved_password();
+    let mut request_approval = lc.read().unwrap().skips_saved_password();
 
     let is_terminal_admin = lc.read().unwrap().is_terminal_admin;
     let is_terminal = lc.read().unwrap().conn_type.eq(&ConnType::TERMINAL);
@@ -4763,10 +4763,8 @@ pub async fn handle_hash(
     }
 
     let password = if password.is_empty() {
-        // login without password, the remote side can click accept
-        if !request_approval {
-            interface.msgbox("input-password", "Password Required", "", "");
-        }
+        // SteamWave AnyDesk-style flow: do not prompt for a password; wait directly for remote Accept.
+        request_approval = true;
         Vec::new()
     } else {
         let mut hasher = Sha256::new();
@@ -4778,8 +4776,8 @@ pub async fn handle_hash(
     if request_approval {
         interface.msgbox(
             "wait-remote-accept-nook",
-            "Prompt",
-            "Please wait for the remote side to accept your session request...",
+            "Aguardando aprovação",
+            "Aguardando o cliente clicar em Aceitar na tela dele...",
             "",
         );
     }

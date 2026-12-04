@@ -64,3 +64,46 @@ for old, new, label in replacements:
 
 config_rs.write_text(norm.replace("\n", newline), encoding="utf-8")
 print(f"[steamwave-patch] OK -> {config_rs}")
+
+# Default host approval mode to Click-only (AnyDesk style: no one-time password needed)
+pw_rs = repo_root / "libs" / "hbb_common" / "src" / "password_security.rs"
+if not pw_rs.is_file():
+    raise SystemExit(f"Missing submodule file: {pw_rs}")
+
+pw_text = pw_rs.read_text(encoding="utf-8")
+pw_newline = "\r\n" if "\r\n" in pw_text else "\n"
+pw_norm = pw_text.replace("\r\n", "\n")
+
+old_approve = (
+    'pub fn approve_mode() -> ApproveMode {\n'
+    '    let mode = Config::get_option("approve-mode");\n'
+    '    if mode == "password" {\n'
+    '        ApproveMode::Password\n'
+    '    } else if mode == "click" {\n'
+    '        ApproveMode::Click\n'
+    '    } else {\n'
+    '        ApproveMode::Both\n'
+    '    }\n'
+    '}'
+)
+new_approve = (
+    'pub fn approve_mode() -> ApproveMode {\n'
+    '    let mode = Config::get_option("approve-mode");\n'
+    '    if mode == "password" {\n'
+    '        ApproveMode::Password\n'
+    '    } else if mode == "both" {\n'
+    '        ApproveMode::Both\n'
+    '    } else {\n'
+    '        ApproveMode::Click\n'
+    '    }\n'
+    '}'
+)
+
+if new_approve in pw_norm:
+    print("[steamwave-patch] already applied: approve_mode default -> Click")
+elif old_approve in pw_norm:
+    pw_norm = pw_norm.replace(old_approve, new_approve, 1)
+    pw_rs.write_text(pw_norm.replace("\n", pw_newline), encoding="utf-8")
+    print(f"[steamwave-patch] applied: approve_mode default -> Click -> {pw_rs}")
+else:
+    raise SystemExit("[steamwave-patch] FAILED: pattern not found for approve_mode()")

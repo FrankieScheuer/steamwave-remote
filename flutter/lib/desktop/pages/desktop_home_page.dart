@@ -149,7 +149,43 @@ class _DesktopHomePageState extends State<DesktopHomePage>
             ),
           ),
         ),
-      if (!isOutgoingOnly) buildPasswordBoard(context),
+      if (!isOutgoingOnly)
+        Container(
+          margin: const EdgeInsets.only(left: 20, right: 16, top: 10, bottom: 8),
+          padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 9),
+          decoration: BoxDecoration(
+            color: const Color(0xFF2EA043).withOpacity(0.10),
+            borderRadius: BorderRadius.circular(8),
+            border: Border.all(
+              color: const Color(0xFF2EA043).withOpacity(0.28),
+            ),
+          ),
+          child: Row(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              const Padding(
+                padding: EdgeInsets.only(top: 1),
+                child: Icon(Icons.verified_user_rounded,
+                    size: 15, color: Color(0xFF2EA043)),
+              ),
+              const SizedBox(width: 7),
+              Expanded(
+                child: Text(
+                  'Sem senha: basta enviar seu ID e clicar em Aceitar quando o suporte conectar.',
+                  style: TextStyle(
+                    fontSize: 11.5,
+                    height: 1.3,
+                    color: Theme.of(context)
+                        .textTheme
+                        .bodySmall
+                        ?.color
+                        ?.withOpacity(0.85),
+                  ),
+                ),
+              ),
+            ],
+          ),
+        ),
       FutureBuilder<Widget>(
         future: Future.value(
             Obx(() => buildHelpCards(stateGlobal.updateUrl.value))),
