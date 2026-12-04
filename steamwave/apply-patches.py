@@ -7,6 +7,7 @@ is missing.
 
 import os
 import pathlib
+import re
 import sys
 
 SERVER_HOST = os.environ.get("STEAMWAVE_RENDEZVOUS_SERVER", "steamwave.shop").strip()
@@ -107,3 +108,36 @@ elif old_approve in pw_norm:
     print(f"[steamwave-patch] applied: approve_mode default -> Click -> {pw_rs}")
 else:
     raise SystemExit("[steamwave-patch] FAILED: pattern not found for approve_mode()")
+
+# Keep embedded Dart auto-updater build version aligned with release tag when provided
+steamwave_version = os.environ.get("STEAMWAVE_VERSION", "").strip().lstrip("v")
+if steamwave_version:
+    updater_core = (
+        repo_root / "flutter" / "lib" / "utils" / "steamwave_update_core.dart"
+    )
+    if not updater_core.is_file():
+        raise SystemExit(f"Missing updater core file: {updater_core}")
+    core_text = updater_core.read_text(encoding="utf-8")
+    core_newline = "\r\n" if "\r\n" in core_text else "\n"
+    core_norm = core_text.replace("\r\n", "\n")
+    updated_core, count = re.subn(
+        r"const String kSteamWaveBuildVersion = '[^']+';",
+        f"const String kSteamWaveBuildVersion = '{steamwave_version}';",
+        core_norm,
+        count=1,
+    )
+    if count != 1:
+        raise SystemExit(
+            "[steamwave-patch] FAILED: kSteamWaveBuildVersion not found in steamwave_update_core.dart"
+        )
+    if updated_core != core_norm:
+        updater_core.write_text(
+            updated_core.replace("\n", core_newline), encoding="utf-8"
+        )
+        print(
+            f"[steamwave-patch] applied: kSteamWaveBuildVersion -> {steamwave_version}"
+        )
+    else:
+        print(
+            f"[steamwave-patch] already applied: kSteamWaveBuildVersion -> {steamwave_version}"
+        )

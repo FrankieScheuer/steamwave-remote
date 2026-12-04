@@ -6,7 +6,7 @@ on:
       release_tag:
         description: "GitHub Release tag (e.g. v1.5.3-steamwave.1)"
         required: false
-        default: "v1.5.3-steamwave.3"
+        default: "v1.5.3-steamwave.4"
   push:
     branches:
       - main
@@ -38,6 +38,8 @@ jobs:
           submodules: recursive
 
       - name: Apply SteamWave server & adaptive-view patches
+        env:
+          STEAMWAVE_VERSION: ${{ inputs.release_tag || 'v1.5.3-steamwave.4' }}
         run: python3 steamwave/apply-patches.py
 
       - name: Install prerequisites
@@ -130,10 +132,13 @@ jobs:
             lib/common.dart \
             lib/consts.dart \
             lib/models/chat_model.dart \
+            lib/utils/steamwave_update_core.dart \
+            lib/utils/steamwave_updater.dart \
             lib/desktop/pages/server_page.dart \
             lib/desktop/widgets/remote_toolbar.dart \
             lib/desktop/pages/desktop_home_page.dart \
             lib/desktop/pages/connection_page.dart
+          flutter test test/steamwave_updater_test.dart
 
   build-topmostwindow:
     name: Build WindowInjection.dll (x64)
@@ -173,6 +178,8 @@ jobs:
           submodules: recursive
 
       - name: Apply SteamWave server & adaptive-view patches
+        env:
+          STEAMWAVE_VERSION: ${{ inputs.release_tag || 'v1.5.3-steamwave.4' }}
         run: python3 steamwave/apply-patches.py
 
       - name: Restore bridge files
@@ -293,10 +300,11 @@ jobs:
       - name: Publish GitHub Release
         uses: softprops/action-gh-release@de2c0eb89ae2a093876385947365aca7b0e5f844 # v1
         with:
-          tag_name: ${{ inputs.release_tag || 'v1.5.3-steamwave.3' }}
-          name: "SteamWave Suporte (${{ inputs.release_tag || 'v1.5.3-steamwave.3' }})"
+          tag_name: ${{ inputs.release_tag || 'v1.5.3-steamwave.4' }}
+          name: "SteamWave Suporte (${{ inputs.release_tag || 'v1.5.3-steamwave.4' }})"
           body: |
             Cliente personalizado **SteamWave Suporte** baseado no RustDesk 1.5.3:
+            - **Auto-update automático verificado por SHA-256:** busca novas versões na SteamWave (`steamwave.com.br` / `steamwave.shop`), baixa com barra de progresso, valida o hash SHA-256 e reinicia automaticamente quando ocioso (ou oferece botão para atualizar sem derrubar sessão ativa)
             - **Janela maximizada (não cobre a barra de tarefas do Windows)** mantendo a tela completa do cliente ajustada (`adaptive`)
             - **Sem senha:** aprovação 100% por clique em **Aceitar / Aceitar como Admin** (estilo AnyDesk)
             - Servidor privado `steamwave.shop` e chave pública embutidos

@@ -1058,13 +1058,9 @@ pub fn is_modifier(evt: &KeyEvent) -> bool {
 }
 
 pub fn check_software_update() {
-    if is_custom_client() {
-        return;
-    }
-    let opt = LocalConfig::get_option(keys::OPTION_ENABLE_CHECK_UPDATE);
-    if config::option2bool(keys::OPTION_ENABLE_CHECK_UPDATE, &opt) {
-        std::thread::spawn(move || allow_err!(do_check_software_update()));
-    }
+    // SteamWave uses its own SHA-256 verified auto-updater in Flutter;
+    // disable upstream api.rustdesk.com update checks.
+    clear_software_update_url();
 }
 
 pub(crate) fn release_id_from_update_url(update_url: &str) -> ResultType<String> {
