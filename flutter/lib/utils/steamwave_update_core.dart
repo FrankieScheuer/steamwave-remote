@@ -5,7 +5,7 @@ import 'package:crypto/crypto.dart';
 
 /// Embedded build version for SteamWave Suporte.
 /// Kept in sync with CI release tags via `steamwave/apply-patches.py`.
-const String kSteamWaveBuildVersion = '1.5.3-steamwave.5';
+const String kSteamWaveBuildVersion = '1.5.3-steamwave.6';
 
 const List<String> kSteamWaveUpdateConfigUrls = [
   'https://steamwave.com.br/api/support/remote/config',

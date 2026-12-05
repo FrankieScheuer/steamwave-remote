@@ -111,15 +111,16 @@ class ChatPage extends StatelessWidget implements PageShape {
                           color: Theme.of(context).textTheme.titleLarge?.color),
                       inputDecoration: InputDecoration(
                         isDense: true,
-                        hintText: translate('Write a message'),
+                        hintText: 'Escreva uma mensagem...',
                         filled: true,
                         fillColor: Theme.of(context).colorScheme.background,
-                        contentPadding: EdgeInsets.all(10),
+                        contentPadding: const EdgeInsets.symmetric(
+                            horizontal: 12, vertical: 10),
                         border: OutlineInputBorder(
-                          borderRadius: BorderRadius.circular(10.0),
-                          borderSide: const BorderSide(
+                          borderRadius: BorderRadius.circular(12.0),
+                          borderSide: BorderSide(
                             width: 1,
-                            style: BorderStyle.solid,
+                            color: Theme.of(context).dividerColor,
                           ),
                         ),
                       ),
@@ -134,21 +135,32 @@ class ChatPage extends StatelessWidget implements PageShape {
                       showOtherUsersAvatar: false,
                       showOtherUsersName: false,
                       textColor: Colors.white,
-                      maxWidth: constraints.maxWidth * 0.7,
+                      maxWidth: constraints.maxWidth * 0.76,
                       messageTextBuilder: (message, _, __) {
                         final isOwnMessage = message.user.id.isBlank!;
+                        final isDark =
+                            Theme.of(context).brightness == Brightness.dark;
+                        final fg = isOwnMessage || isDark
+                            ? Colors.white
+                            : const Color(0xFF0F172A);
                         return Column(
                           crossAxisAlignment: isOwnMessage
                               ? CrossAxisAlignment.end
                               : CrossAxisAlignment.start,
                           children: <Widget>[
-                            Text(message.text,
-                                style: TextStyle(color: Colors.white)),
                             Text(
-                              "${message.createdAt.hour}:${message.createdAt.minute.toString().padLeft(2, '0')}",
+                              message.text,
                               style: TextStyle(
-                                color: Colors.white,
-                                fontSize: 8,
+                                color: fg,
+                                fontSize: 13,
+                                height: 1.35,
+                              ),
+                            ),
+                            Text(
+                              "${message.createdAt.hour.toString().padLeft(2, '0')}:${message.createdAt.minute.toString().padLeft(2, '0')}",
+                              style: TextStyle(
+                                color: fg.withOpacity(0.65),
+                                fontSize: 9.5,
                               ),
                             ).marginOnly(top: 3),
                           ],
@@ -157,13 +169,18 @@ class ChatPage extends StatelessWidget implements PageShape {
                       messageDecorationBuilder:
                           (message, previousMessage, nextMessage) {
                         final isOwnMessage = message.user.id.isBlank!;
+                        final isDark =
+                            Theme.of(context).brightness == Brightness.dark;
                         return defaultMessageDecoration(
-                          color:
-                              isOwnMessage ? MyTheme.accent : Colors.blueGrey,
-                          borderTopLeft: 8,
-                          borderTopRight: 8,
-                          borderBottomRight: isOwnMessage ? 2 : 8,
-                          borderBottomLeft: isOwnMessage ? 8 : 2,
+                          color: isOwnMessage
+                              ? const Color(0xFF2563EB)
+                              : isDark
+                                  ? const Color(0xFF1E293B)
+                                  : const Color(0xFFE2E8F0),
+                          borderTopLeft: 12,
+                          borderTopRight: 12,
+                          borderBottomRight: isOwnMessage ? 3 : 12,
+                          borderBottomLeft: isOwnMessage ? 12 : 3,
                         );
                       },
                     ),

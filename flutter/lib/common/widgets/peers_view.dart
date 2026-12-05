@@ -187,31 +187,178 @@ class _PeersViewState extends State<_PeersView>
       child: Consumer<Peers>(builder: (context, peers, child) {
         if (peers.peers.isEmpty) {
           gFFI.peerTabModel.setCurrentTabCachedPeers([]);
-          return Center(
-            child: Column(
-              mainAxisAlignment: MainAxisAlignment.center,
-              children: [
-                Icon(
-                  Icons.sentiment_very_dissatisfied_rounded,
-                  color: Theme.of(context).tabBarTheme.labelColor,
-                  size: 40,
-                ).paddingOnly(bottom: 10),
-                Text(
-                  translate(
-                    _emptyMessages[widget.peers.loadEvent] ?? 'Empty',
-                  ),
-                  textAlign: TextAlign.center,
-                  style: TextStyle(
-                    color: Theme.of(context).tabBarTheme.labelColor,
-                  ),
-                ),
-              ],
-            ),
-          );
+          return _buildSteamWaveEmptyState(context, widget.peers.loadEvent);
         } else {
           return _buildPeersView(peers);
         }
       }),
+    );
+  }
+
+  Widget _buildSteamWaveEmptyState(BuildContext context, String loadEvent) {
+    final isDark = Theme.of(context).brightness == Brightness.dark;
+    if (loadEvent == LoadEvent.favorite) {
+      return Center(
+        child: Container(
+          constraints: const BoxConstraints(maxWidth: 380),
+          padding: const EdgeInsets.all(22),
+          decoration: BoxDecoration(
+            color: isDark ? const Color(0xFF151E30) : const Color(0xFFF8FAFC),
+            borderRadius: BorderRadius.circular(14),
+            border: Border.all(
+              color: isDark ? const Color(0xFF263550) : const Color(0xFFD6E0EC),
+            ),
+          ),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              Icon(
+                Icons.star_outline_rounded,
+                size: 36,
+                color: const Color(0xFF38BDF8),
+              ),
+              const SizedBox(height: 10),
+              Text(
+                'Nenhum favorito salvo',
+                style: Theme.of(context)
+                    .textTheme
+                    .titleSmall
+                    ?.copyWith(fontWeight: FontWeight.w700),
+              ),
+              const SizedBox(height: 6),
+              Text(
+                'Abra o menu (⋮) em qualquer sessão recente para marcar como favorito.',
+                textAlign: TextAlign.center,
+                style: Theme.of(context).textTheme.bodySmall?.copyWith(
+                      color: Theme.of(context)
+                          .textTheme
+                          .bodySmall
+                          ?.color
+                          ?.withOpacity(0.75),
+                      height: 1.4,
+                    ),
+              ),
+            ],
+          ),
+        ),
+      );
+    }
+
+    Widget buildStep(String num, String title, String desc) {
+      return Padding(
+        padding: const EdgeInsets.symmetric(vertical: 5),
+        child: Row(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Container(
+              width: 22,
+              height: 22,
+              alignment: Alignment.center,
+              decoration: BoxDecoration(
+                color: const Color(0xFF2563EB).withOpacity(0.20),
+                shape: BoxShape.circle,
+                border: Border.all(
+                    color: const Color(0xFF3B82F6).withOpacity(0.5)),
+              ),
+              child: Text(
+                num,
+                style: const TextStyle(
+                  fontSize: 11.5,
+                  fontWeight: FontWeight.w700,
+                  color: Color(0xFF60A5FA),
+                ),
+              ),
+            ),
+            const SizedBox(width: 10),
+            Expanded(
+              child: RichText(
+                text: TextSpan(
+                  style: TextStyle(
+                    fontSize: 12.5,
+                    height: 1.35,
+                    color: Theme.of(context)
+                        .textTheme
+                        .bodySmall
+                        ?.color
+                        ?.withOpacity(0.85),
+                  ),
+                  children: [
+                    TextSpan(
+                      text: '$title — ',
+                      style: TextStyle(
+                        fontWeight: FontWeight.w700,
+                        color: Theme.of(context).textTheme.titleLarge?.color,
+                      ),
+                    ),
+                    TextSpan(text: desc),
+                  ],
+                ),
+              ),
+            ),
+          ],
+        ),
+      );
+    }
+
+    return Center(
+      child: SingleChildScrollView(
+        child: Container(
+          constraints: const BoxConstraints(maxWidth: 460),
+          margin: const EdgeInsets.symmetric(horizontal: 16),
+          padding: const EdgeInsets.all(20),
+          decoration: BoxDecoration(
+            color: isDark ? const Color(0xFF151E30) : const Color(0xFFF8FAFC),
+            borderRadius: BorderRadius.circular(14),
+            border: Border.all(
+              color: isDark ? const Color(0xFF263550) : const Color(0xFFD6E0EC),
+            ),
+          ),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Row(
+                children: [
+                  ClipRRect(
+                    borderRadius: BorderRadius.circular(6),
+                    child: loadIcon(24),
+                  ),
+                  const SizedBox(width: 10),
+                  Expanded(
+                    child: Text(
+                      'Como receber suporte SteamWave',
+                      style: TextStyle(
+                        fontSize: 14.5,
+                        fontWeight: FontWeight.w700,
+                        color: Theme.of(context).textTheme.titleLarge?.color,
+                      ),
+                    ),
+                  ),
+                ],
+              ),
+              const SizedBox(height: 12),
+              buildStep('1', 'Copie seu ID',
+                  'clique no botão azul "Copiar meu ID" no painel à esquerda.'),
+              buildStep('2', 'Envie ao suporte',
+                  'cole o ID na conversa com o técnico da SteamWave.'),
+              buildStep('3', 'Aceite a conexão',
+                  'clique em "Aceitar como Admin" quando a janela aparecer.'),
+              const SizedBox(height: 10),
+              Text(
+                'Suas conexões recentes aparecerão aqui automaticamente.',
+                style: TextStyle(
+                  fontSize: 11.5,
+                  color: Theme.of(context)
+                      .textTheme
+                      .bodySmall
+                      ?.color
+                      ?.withOpacity(0.55),
+                ),
+              ),
+            ],
+          ),
+        ),
+      ),
     );
   }
 

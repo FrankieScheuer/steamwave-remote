@@ -525,8 +525,10 @@ class _DesktopTabState extends State<DesktopTab>
         if (stateGlobal.showTabBar.isTrue &&
             !(kUseCompatibleUiMode && isHideSingleItem())) {
           final showBottomDivider = _showTabBarBottomDivider(tabType);
-          return SizedBox(
+          final isDark = Theme.of(context).brightness == Brightness.dark;
+          return Container(
             height: _kTabBarHeight,
+            color: isDark ? const Color(0xFF0B101B) : const Color(0xFFEAF0F7),
             child: Column(
               children: [
                 SizedBox(
@@ -1479,15 +1481,15 @@ class TabbarTheme extends ThemeExtension<TabbarTheme> {
 
   static const dark = TabbarTheme(
       selectedTabIconColor: MyTheme.accent,
-      unSelectedTabIconColor: Color.fromARGB(255, 30, 65, 98),
-      selectedTextColor: Colors.white,
-      unSelectedTextColor: Color.fromARGB(255, 192, 192, 192),
-      selectedIconColor: Color.fromARGB(255, 192, 192, 192),
-      unSelectedIconColor: Color.fromARGB(255, 255, 255, 255),
-      dividerColor: Color.fromARGB(255, 64, 64, 64),
-      hoverColor: Colors.black26,
-      closeHoverColor: Colors.black,
-      selectedTabBackgroundColor: Colors.black26);
+      unSelectedTabIconColor: Color(0xFF64748B),
+      selectedTextColor: Color(0xFFF8FAFC),
+      unSelectedTextColor: Color(0xFF94A3B8),
+      selectedIconColor: Color(0xFFE2E8F0),
+      unSelectedIconColor: Color(0xFF94A3B8),
+      dividerColor: Color(0xFF243047),
+      hoverColor: Color(0xFF1E293B),
+      closeHoverColor: Color(0xFFDC2626),
+      selectedTabBackgroundColor: Color(0xFF162033));
 
   @override
   ThemeExtension<TabbarTheme> copyWith({

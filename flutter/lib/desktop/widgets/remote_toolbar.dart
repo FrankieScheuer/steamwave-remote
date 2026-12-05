@@ -325,13 +325,13 @@ class ToolbarState {
 }
 
 class _ToolbarTheme {
-  static const Color blueColor = MyTheme.button;
-  static const Color hoverBlueColor = MyTheme.accent;
-  static Color inactiveColor = Colors.grey[800]!;
-  static Color hoverInactiveColor = Colors.grey[850]!;
+  static const Color blueColor = Color(0xFF2563EB);
+  static const Color hoverBlueColor = Color(0xFF3B82F6);
+  static Color inactiveColor = const Color(0xFF1E293B);
+  static Color hoverInactiveColor = const Color(0xFF334155);
 
-  static const Color redColor = Colors.redAccent;
-  static const Color hoverRedColor = Colors.red;
+  static const Color redColor = Color(0xFFDC2626);
+  static const Color hoverRedColor = Color(0xFFEF4444);
   // kMinInteractiveDimension
   static const double height = 20.0;
   static const double dividerHeight = 12.0;
@@ -802,18 +802,31 @@ class _RemoteToolbarState extends State<RemoteToolbar> {
 
   Widget _buildToolbar(
       BuildContext context, _ToolbarEdge edge, bool isHorizontal) {
+    Widget groupSep() => Container(
+          width: isHorizontal ? 1 : 18,
+          height: isHorizontal ? 18 : 1,
+          margin: EdgeInsets.symmetric(
+            horizontal: isHorizontal ? 4 : 0,
+            vertical: isHorizontal ? 0 : 4,
+          ),
+          color: Colors.white.withOpacity(0.14),
+        );
+
     final List<Widget> toolbarItems = [];
     if (isHorizontal) {
       toolbarItems.add(_PeerIdBadge(id: widget.id, ffi: widget.ffi));
+      toolbarItems.add(groupSep());
     }
     toolbarItems.add(_PinMenu(state: widget.state));
     toolbarItems.add(_FitScreenQuickButton(id: widget.id, ffi: widget.ffi));
     toolbarItems.add(_FullscreenQuickButton(setFullscreen: _setFullscreen));
     if (!isWeb && widget.ffi.connType == ConnType.defaultConn) {
+      toolbarItems.add(groupSep());
       toolbarItems.add(_FileTransferQuickButton(id: widget.id, ffi: widget.ffi));
       toolbarItems.add(_ElevateQuickButton(ffi: widget.ffi));
       toolbarItems.add(_CtrlAltDelQuickButton(ffi: widget.ffi));
       toolbarItems.add(_PasteKeystrokesQuickButton(ffi: widget.ffi));
+      toolbarItems.add(groupSep());
       toolbarItems.add(_QualityQuickButton(ffi: widget.ffi));
       toolbarItems.add(_MuteAudioQuickButton(ffi: widget.ffi));
     }
@@ -844,6 +857,7 @@ class _RemoteToolbarState extends State<RemoteToolbar> {
       }
     }));
 
+    toolbarItems.add(groupSep());
     toolbarItems
         .add(_ControlMenu(id: widget.id, ffi: widget.ffi, state: widget.state));
     toolbarItems.add(_DisplayMenu(
@@ -858,25 +872,29 @@ class _RemoteToolbarState extends State<RemoteToolbar> {
     }
     toolbarItems.add(_ChatMenu(id: widget.id, ffi: widget.ffi));
     if (!isWeb) toolbarItems.add(_RecordMenu());
+    toolbarItems.add(groupSep());
     toolbarItems.add(_CloseMenu(id: widget.id, ffi: widget.ffi));
-    final toolbarBorderRadius = BorderRadius.all(Radius.circular(4.0));
+    final toolbarBorderRadius = const BorderRadius.all(Radius.circular(10.0));
     // innerAxis: how the toolbar icons themselves flow.
     // outerAxis: how the toolbar block and the handle stack against each other
     // (perpendicular to the dock edge, so the handle hangs off the interior face).
     final innerAxis = isHorizontal ? Axis.horizontal : Axis.vertical;
     final outerAxis = isHorizontal ? Axis.vertical : Axis.horizontal;
     final spacer = isHorizontal
-        ? SizedBox(width: _ToolbarTheme.buttonHMargin * 2)
-        : SizedBox(height: _ToolbarTheme.buttonHMargin * 2);
+        ? SizedBox(width: _ToolbarTheme.buttonHMargin * 3)
+        : SizedBox(height: _ToolbarTheme.buttonHMargin * 3);
+    final isDark = Theme.of(context).brightness == Brightness.dark;
     final toolbarMaterial = Material(
-      elevation: _ToolbarTheme.elevation,
-      shadowColor: MyTheme.color(context).shadow,
+      elevation: 6,
+      shadowColor: Colors.black54,
       borderRadius: toolbarBorderRadius,
-      color: Theme.of(context)
-          .menuBarTheme
-          .style
-          ?.backgroundColor
-          ?.resolve(MaterialState.values.toSet()),
+      color: isDark
+          ? const Color(0xF00F172A)
+          : Theme.of(context)
+              .menuBarTheme
+              .style
+              ?.backgroundColor
+              ?.resolve(MaterialState.values.toSet()),
       child: SingleChildScrollView(
         scrollDirection: innerAxis,
         child: Theme(
@@ -1379,7 +1397,7 @@ class _FileTransferQuickButton extends StatelessWidget {
           connToken: connToken,
         );
       },
-      color: _ToolbarTheme.blueColor,
+      color: _ToolbarTheme.inactiveColor,
       hoverColor: _ToolbarTheme.hoverBlueColor,
     );
   }

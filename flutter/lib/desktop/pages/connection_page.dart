@@ -80,33 +80,93 @@ class _OnlineStatusWidgetState extends State<OnlineStatusWidget> {
 
     setupServerWidget() => const Offstage();
 
-    basicWidget() => Row(
-          crossAxisAlignment: CrossAxisAlignment.center,
-          children: [
-            Container(
-              height: 8,
-              width: 8,
-              decoration: BoxDecoration(
-                borderRadius: BorderRadius.circular(4),
-                color: _svcStopped.value ||
-                        stateGlobal.svcStatus.value == SvcStatus.connecting
-                    ? kColorWarn
-                    : (stateGlobal.svcStatus.value == SvcStatus.ready
-                        ? Color.fromARGB(255, 50, 190, 166)
-                        : Color.fromARGB(255, 224, 79, 95)),
-              ),
-            ).marginSymmetric(horizontal: em),
-            Container(
-              width: isIncomingOnly ? 226 : null,
-              child: _buildConnStatusMsg(),
+    basicWidget() {
+      final isStopped = _svcStopped.value;
+      final isConnecting = stateGlobal.svcStatus.value == SvcStatus.connecting;
+      final isReady = stateGlobal.svcStatus.value == SvcStatus.ready;
+      final dotColor = isStopped || isConnecting
+          ? kColorWarn
+          : (isReady ? const Color(0xFF22C55E) : const Color(0xFFEF4444));
+      final isDark = Theme.of(context).brightness == Brightness.dark;
+      return Row(
+        crossAxisAlignment: CrossAxisAlignment.center,
+        children: [
+          Container(
+            margin: EdgeInsets.only(left: em),
+            padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
+            decoration: BoxDecoration(
+              color: dotColor.withOpacity(isDark ? 0.14 : 0.11),
+              borderRadius: BorderRadius.circular(999),
+              border: Border.all(color: dotColor.withOpacity(0.32)),
             ),
-            // stop
-            if (!isIncomingOnly) startServiceWidget(),
-            // ready && public
-            // No need to show the guide if is custom client.
-            if (!isIncomingOnly) setupServerWidget(),
-          ],
-        );
+            child: Row(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                Container(
+                  height: 8,
+                  width: 8,
+                  decoration: BoxDecoration(
+                    shape: BoxShape.circle,
+                    color: dotColor,
+                  ),
+                ),
+                const SizedBox(width: 8),
+                ConstrainedBox(
+                  constraints: BoxConstraints(
+                    maxWidth: isIncomingOnly ? 200 : 380,
+                  ),
+                  child: _buildConnStatusMsg(),
+                ),
+              ],
+            ),
+          ),
+          if (!isIncomingOnly) startServiceWidget(),
+          if (!isIncomingOnly) setupServerWidget(),
+          if (!isIncomingOnly) const Spacer(),
+          if (!isIncomingOnly)
+            Tooltip(
+              message: 'Abrir página de suporte SteamWave',
+              child: InkWell(
+                borderRadius: BorderRadius.circular(6),
+                onTap: () => launchUrlString('https://steamwave.com.br/suporte-remoto'),
+                child: Padding(
+                  padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 5),
+                  child: Text(
+                    'steamwave.com.br',
+                    style: TextStyle(
+                      fontSize: 12,
+                      color: Theme.of(context)
+                          .textTheme
+                          .bodySmall
+                          ?.color
+                          ?.withOpacity(0.65),
+                    ),
+                  ),
+                ),
+              ),
+            ),
+          if (!isIncomingOnly)
+            Tooltip(
+              message: isDark ? 'Mudar para tema claro' : 'Mudar para tema escuro',
+              child: IconButton(
+                iconSize: 17,
+                padding: const EdgeInsets.all(6),
+                constraints: const BoxConstraints(minWidth: 32, minHeight: 32),
+                icon: Icon(
+                  isDark ? Icons.light_mode_rounded : Icons.dark_mode_rounded,
+                  color: isDark
+                      ? const Color(0xFFFBBF24)
+                      : const Color(0xFF475569),
+                ),
+                onPressed: () {
+                  MyTheme.changeDarkMode(
+                      isDark ? ThemeMode.light : ThemeMode.dark);
+                },
+              ).marginOnly(right: 10),
+            ),
+        ],
+      );
+    }
 
     return Container(
       height: height,
@@ -347,12 +407,17 @@ class _ConnectionPageState extends State<ConnectionPage>
   /// UI for the remote ID TextField.
   /// Search for a peer.
   Widget _buildRemoteIDTextField(BuildContext context) {
+    final isDark = Theme.of(context).brightness == Brightness.dark;
     var w = Container(
       width: 320 + 20 * 2,
-      padding: const EdgeInsets.fromLTRB(20, 24, 20, 22),
+      padding: const EdgeInsets.fromLTRB(20, 20, 20, 18),
       decoration: BoxDecoration(
-          borderRadius: const BorderRadius.all(Radius.circular(13)),
-          border: Border.all(color: Theme.of(context).colorScheme.background)),
+          color: isDark ? const Color(0xFF151E30) : Colors.white,
+          borderRadius: const BorderRadius.all(Radius.circular(14)),
+          border: Border.all(
+              color: isDark
+                  ? const Color(0xFF263550)
+                  : const Color(0xFFD6E0EC))),
       child: Ink(
         child: Column(
           children: [

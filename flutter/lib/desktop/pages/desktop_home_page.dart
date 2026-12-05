@@ -53,6 +53,18 @@ class _DesktopHomePageState extends State<DesktopHomePage>
 
   final RxBool _editHover = false.obs;
   final RxBool _block = false.obs;
+  final RxBool _idCopied = false.obs;
+  Timer? _copiedResetTimer;
+
+  void _copyMyId() {
+    Clipboard.setData(ClipboardData(text: gFFI.serverModel.serverId.text));
+    _idCopied.value = true;
+    _copiedResetTimer?.cancel();
+    _copiedResetTimer = Timer(const Duration(seconds: 2), () {
+      _idCopied.value = false;
+    });
+    showToast('ID copiado!');
+  }
 
   final GlobalKey _childKey = GlobalKey();
 
@@ -91,22 +103,29 @@ class _DesktopHomePageState extends State<DesktopHomePage>
         child: loadLogo(),
       ),
       Container(
-        margin: const EdgeInsets.only(left: 16, right: 16, top: 14, bottom: 2),
-        padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 8),
+        margin: const EdgeInsets.only(left: 16, right: 16, top: 14, bottom: 4),
+        padding: const EdgeInsets.symmetric(horizontal: 11, vertical: 10),
         decoration: BoxDecoration(
-          color: const Color(0xFF4A83D6).withOpacity(0.14),
-          borderRadius: BorderRadius.circular(8),
+          gradient: LinearGradient(
+            begin: Alignment.topLeft,
+            end: Alignment.bottomRight,
+            colors: [
+              const Color(0xFF2563EB).withOpacity(0.24),
+              const Color(0xFF0EA5E9).withOpacity(0.10),
+            ],
+          ),
+          borderRadius: BorderRadius.circular(10),
           border: Border.all(
-            color: const Color(0xFF4A83D6).withOpacity(0.35),
+            color: const Color(0xFF3B82F6).withOpacity(0.38),
           ),
         ),
         child: Row(
           children: [
             ClipRRect(
-              borderRadius: BorderRadius.circular(5),
-              child: loadIcon(22),
+              borderRadius: BorderRadius.circular(6),
+              child: loadIcon(26),
             ),
-            const SizedBox(width: 8),
+            const SizedBox(width: 9),
             Expanded(
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
@@ -117,7 +136,7 @@ class _DesktopHomePageState extends State<DesktopHomePage>
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
                     style: TextStyle(
-                      fontSize: 13,
+                      fontSize: 13.5,
                       fontWeight: FontWeight.w700,
                       color: Theme.of(context).textTheme.titleLarge?.color,
                     ),
@@ -150,7 +169,7 @@ class _DesktopHomePageState extends State<DesktopHomePage>
                     child: Icon(
                       Icons.refresh_rounded,
                       size: 16,
-                      color: Color(0xFF4A83D6),
+                      color: Color(0xFF38BDF8),
                     ),
                   ),
                 ),
@@ -162,41 +181,46 @@ class _DesktopHomePageState extends State<DesktopHomePage>
       if (!isOutgoingOnly) buildIDBoard(context),
       if (!isOutgoingOnly)
         Padding(
-          padding: const EdgeInsets.only(left: 20, right: 16, top: 8, bottom: 4),
+          padding: const EdgeInsets.only(left: 16, right: 16, top: 10, bottom: 4),
           child: SizedBox(
             width: double.infinity,
-            height: 34,
-            child: ElevatedButton.icon(
-              style: ElevatedButton.styleFrom(
-                backgroundColor: const Color(0xFF2EA043),
-                foregroundColor: Colors.white,
-                elevation: 0,
-                shape: RoundedRectangleBorder(
-                  borderRadius: BorderRadius.circular(6),
+            height: 36,
+            child: Obx(() {
+              final copied = _idCopied.value;
+              return ElevatedButton.icon(
+                style: ElevatedButton.styleFrom(
+                  backgroundColor: copied
+                      ? const Color(0xFF16A34A)
+                      : const Color(0xFF2563EB),
+                  foregroundColor: Colors.white,
+                  elevation: 0,
+                  shape: RoundedRectangleBorder(
+                    borderRadius: BorderRadius.circular(8),
+                  ),
                 ),
-              ),
-              onPressed: () {
-                Clipboard.setData(
-                    ClipboardData(text: gFFI.serverModel.serverId.text));
-                showToast('ID copiado!');
-              },
-              icon: const Icon(Icons.copy_rounded, size: 15),
-              label: const Text(
-                'Copiar meu ID',
-                style: TextStyle(fontSize: 13, fontWeight: FontWeight.w600),
-              ),
-            ),
+                onPressed: _copyMyId,
+                icon: Icon(
+                  copied ? Icons.check_rounded : Icons.copy_rounded,
+                  size: 16,
+                ),
+                label: Text(
+                  copied ? 'ID copiado!' : 'Copiar meu ID',
+                  style: const TextStyle(
+                      fontSize: 13, fontWeight: FontWeight.w600),
+                ),
+              );
+            }),
           ),
         ),
       if (!isOutgoingOnly)
         Container(
-          margin: const EdgeInsets.only(left: 20, right: 16, top: 10, bottom: 8),
+          margin: const EdgeInsets.only(left: 16, right: 16, top: 8, bottom: 8),
           padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 9),
           decoration: BoxDecoration(
-            color: const Color(0xFF2EA043).withOpacity(0.10),
+            color: const Color(0xFF16A34A).withOpacity(0.11),
             borderRadius: BorderRadius.circular(8),
             border: Border.all(
-              color: const Color(0xFF2EA043).withOpacity(0.28),
+              color: const Color(0xFF22C55E).withOpacity(0.28),
             ),
           ),
           child: Row(
@@ -205,7 +229,7 @@ class _DesktopHomePageState extends State<DesktopHomePage>
               const Padding(
                 padding: EdgeInsets.only(top: 1),
                 child: Icon(Icons.verified_user_rounded,
-                    size: 15, color: Color(0xFF2EA043)),
+                    size: 15, color: Color(0xFF22C55E)),
               ),
               const SizedBox(width: 7),
               Expanded(
@@ -213,12 +237,12 @@ class _DesktopHomePageState extends State<DesktopHomePage>
                   'Sem senha: basta enviar seu ID e clicar em Aceitar quando o suporte conectar.',
                   style: TextStyle(
                     fontSize: 11.5,
-                    height: 1.3,
+                    height: 1.35,
                     color: Theme.of(context)
                         .textTheme
                         .bodySmall
                         ?.color
-                        ?.withOpacity(0.85),
+                        ?.withOpacity(0.88),
                   ),
                 ),
               ),
@@ -263,7 +287,7 @@ class _DesktopHomePageState extends State<DesktopHomePage>
     return ChangeNotifierProvider.value(
       value: gFFI.serverModel,
       child: Container(
-        width: isIncomingOnly ? 280.0 : 228.0,
+        width: isIncomingOnly ? 280.0 : 244.0,
         color: Theme.of(context).colorScheme.background,
         child: Stack(
           children: [
@@ -321,69 +345,60 @@ class _DesktopHomePageState extends State<DesktopHomePage>
 
   buildIDBoard(BuildContext context) {
     final model = gFFI.serverModel;
+    final isDark = Theme.of(context).brightness == Brightness.dark;
     return Container(
-      margin: const EdgeInsets.only(left: 20, right: 11),
-      height: 57,
-      child: Row(
-        crossAxisAlignment: CrossAxisAlignment.baseline,
-        textBaseline: TextBaseline.alphabetic,
+      margin: const EdgeInsets.only(left: 16, right: 16, top: 6),
+      padding: const EdgeInsets.fromLTRB(12, 8, 8, 8),
+      decoration: BoxDecoration(
+        color: isDark
+            ? const Color(0xFF0F172A).withOpacity(0.85)
+            : const Color(0xFFF1F5F9),
+        borderRadius: BorderRadius.circular(10),
+        border: Border.all(
+          color: const Color(0xFF3B82F6).withOpacity(isDark ? 0.35 : 0.25),
+        ),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Container(
-            width: 2,
-            decoration: const BoxDecoration(color: MyTheme.accent),
-          ).marginOnly(top: 5),
-          Expanded(
-            child: Padding(
-              padding: const EdgeInsets.only(left: 7),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Container(
-                    height: 25,
-                    child: Row(
-                      mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Text(
-                          'Seu ID de suporte',
-                          style: TextStyle(
-                              fontSize: 13,
-                              fontWeight: FontWeight.w600,
-                              color: Theme.of(context)
-                                  .textTheme
-                                  .titleLarge
-                                  ?.color
-                                  ?.withOpacity(0.65)),
-                        ).marginOnly(top: 5),
-                        buildPopupMenu(context)
-                      ],
-                    ),
+          SizedBox(
+            height: 24,
+            child: Row(
+              mainAxisAlignment: MainAxisAlignment.spaceBetween,
+              crossAxisAlignment: CrossAxisAlignment.center,
+              children: [
+                Text(
+                  'SEU ID DE SUPORTE',
+                  style: TextStyle(
+                    fontSize: 10.5,
+                    fontWeight: FontWeight.w700,
+                    letterSpacing: 0.8,
+                    color: const Color(0xFF38BDF8),
                   ),
-                  Flexible(
-                    child: GestureDetector(
-                      onDoubleTap: () {
-                        Clipboard.setData(
-                            ClipboardData(text: model.serverId.text));
-                        showToast('ID copiado!');
-                      },
-                      child: TextFormField(
-                        controller: model.serverId,
-                        readOnly: true,
-                        decoration: InputDecoration(
-                          border: InputBorder.none,
-                          contentPadding: EdgeInsets.only(top: 8, bottom: 8),
-                        ),
-                        style: TextStyle(
-                          fontSize: 24,
-                          fontWeight: FontWeight.w700,
-                          letterSpacing: 0.6,
-                        ),
-                      ).workaroundFreezeLinuxMint(),
-                    ),
-                  )
-                ],
-              ),
+                ),
+                buildPopupMenu(context),
+              ],
             ),
+          ),
+          const SizedBox(height: 2),
+          GestureDetector(
+            onDoubleTap: _copyMyId,
+            child: TextFormField(
+              controller: model.serverId,
+              readOnly: true,
+              decoration: const InputDecoration(
+                filled: false,
+                border: InputBorder.none,
+                isDense: true,
+                contentPadding: EdgeInsets.symmetric(vertical: 4),
+              ),
+              style: TextStyle(
+                fontSize: 24,
+                fontWeight: FontWeight.w800,
+                letterSpacing: 0.9,
+                color: Theme.of(context).textTheme.titleLarge?.color,
+              ),
+            ).workaroundFreezeLinuxMint(),
           ),
         ],
       ),
@@ -527,7 +542,7 @@ class _DesktopHomePageState extends State<DesktopHomePage>
     final isOutgoingOnly = bind.isOutgoingOnly();
     return Padding(
       padding:
-          const EdgeInsets.only(left: 20.0, right: 16, top: 16.0, bottom: 5),
+          const EdgeInsets.only(left: 16.0, right: 16, top: 12.0, bottom: 4),
       child: Column(
         mainAxisAlignment: MainAxisAlignment.start,
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -1014,6 +1029,7 @@ class _DesktopHomePageState extends State<DesktopHomePage>
 
   @override
   void dispose() {
+    _copiedResetTimer?.cancel();
     _uniLinksSubscription?.cancel();
     Get.delete<RxBool>(tag: 'stop-service');
     _updateTimer?.cancel();

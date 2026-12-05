@@ -6,7 +6,7 @@ on:
       release_tag:
         description: "GitHub Release tag (e.g. v1.5.3-steamwave.1)"
         required: false
-        default: "v1.5.3-steamwave.5"
+        default: "v1.5.3-steamwave.6"
   push:
     branches:
       - main
@@ -39,7 +39,7 @@ jobs:
 
       - name: Apply SteamWave server & adaptive-view patches
         env:
-          STEAMWAVE_VERSION: ${{ inputs.release_tag || 'v1.5.3-steamwave.5' }}
+          STEAMWAVE_VERSION: ${{ inputs.release_tag || 'v1.5.3-steamwave.6' }}
         run: python3 steamwave/apply-patches.py
 
       - name: Install prerequisites
@@ -135,11 +135,16 @@ jobs:
             lib/models/chat_model.dart \
             lib/models/peer_tab_model.dart \
             lib/common/widgets/connection_page_title.dart \
+            lib/common/widgets/peers_view.dart \
+            lib/common/widgets/peer_card.dart \
+            lib/common/widgets/chat_page.dart \
             lib/utils/steamwave_update_core.dart \
             lib/utils/steamwave_updater.dart \
+            lib/desktop/widgets/tabbar_widget.dart \
             lib/desktop/pages/server_page.dart \
             lib/desktop/widgets/remote_toolbar.dart \
             lib/desktop/pages/desktop_home_page.dart \
+            lib/desktop/pages/desktop_setting_page.dart \
             lib/desktop/pages/connection_page.dart
           flutter test test/steamwave_updater_test.dart
 
@@ -182,7 +187,7 @@ jobs:
 
       - name: Apply SteamWave server & adaptive-view patches
         env:
-          STEAMWAVE_VERSION: ${{ inputs.release_tag || 'v1.5.3-steamwave.5' }}
+          STEAMWAVE_VERSION: ${{ inputs.release_tag || 'v1.5.3-steamwave.6' }}
         run: python3 steamwave/apply-patches.py
 
       - name: Restore bridge files
@@ -303,15 +308,16 @@ jobs:
       - name: Publish GitHub Release
         uses: softprops/action-gh-release@de2c0eb89ae2a093876385947365aca7b0e5f844 # v1
         with:
-          tag_name: ${{ inputs.release_tag || 'v1.5.3-steamwave.5' }}
-          name: "SteamWave Suporte (${{ inputs.release_tag || 'v1.5.3-steamwave.5' }})"
+          tag_name: ${{ inputs.release_tag || 'v1.5.3-steamwave.6' }}
+          name: "SteamWave Suporte (${{ inputs.release_tag || 'v1.5.3-steamwave.6' }})"
           body: |
-            Cliente personalizado **SteamWave Suporte** (`v1.5.3-steamwave.5`) — atualização automática disponível para quem está na `v1.5.3-steamwave.4`:
-            - **Visual e identidade 100% SteamWave:** ícone oficial no `.exe`, barra de tarefas, bandeja e splash; tema escuro SteamWave e idioma **Português (Brasil)** por padrão
-            - **Tela inicial simplificada:** apenas **Sessões recentes** e **Favoritos**, seu ID em destaque e conexão ao cliente em 1 clique
-            - **Janela de aceitação aprimorada:** abre centralizada com alerta sonoro, **Aceitar como Admin (Recomendado)** em destaque e tudo em PT-BR
-            - **Barra remota turbinada para suporte:** ping (ms) + indicador P2P/Relay ao vivo, seletor inline de monitores, atalhos de 1 clique para **Pedir Admin (UAC)**, **Ctrl+Alt+Del**, **Digitar texto copiado**, **Qualidade (Nítido/Balanceado/Fluido)** e **Silenciar som**
-            - **Padrões de qualidade + fechamento limpo + confirmação pós-update:** cursor remoto visível por padrão, liberação garantida do processo ao fechar e notificação automática após atualizar
+            Pacote completo de redesign visual **SteamWave Suporte** (`v1.5.3-steamwave.6`) — atualização automática para quem já está na `.4` ou `.5`:
+            - **Tela inicial redesenhada:** barra superior/abas unificadas ao tema escuro SteamWave, card de **Seu ID** com feedback animado **ID copiado! ✓**, guia visual **Como receber suporte em 3 passos** no estado vazio e botão rápido **Claro/Escuro** no rodapé
+            - **Cards de Recentes e Favoritos modernos:** gradiente escuro SteamWave uniforme (sem cores aleatórias) com botão **Conectar** em 1 clique
+            - **Card de conexão ("Conectando..."):** visual próprio com logo SteamWave e indicador refinado
+            - **Janela do cliente + Chat:** tema escuro harmonizado, bolhas modernas no chat e alternador rápido **Controle total / Somente ver** acima das permissões
+            - **Barra remota glass organizada:** divisores por grupo e paleta sóbria para deixar o foco total na tela do cliente
+            - **Configurações enxutas + aba Sobre da SteamWave:** removidas abas que confundiam (Conta Pro, Rede, Impressora) e aba Sobre dedicada com botão **Verificar atualizações** e links oficiais SteamWave
           files: |
             ./DistOutput/SteamWave-Suporte-x64.exe
             ./DistOutput/SteamWave-Suporte-x64.exe.sha256

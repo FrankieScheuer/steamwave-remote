@@ -354,9 +354,9 @@ class ConnectionManagerState extends State<ConnectionManager>
   }
 }
 
-const Color _kAnyDeskGreen = Color(0xFF2EA043);
-const Color _kAnyDeskRed = Color(0xFFE04646);
-const Color _kAnyDeskBlue = Color(0xFF4A83D6);
+const Color _kAnyDeskGreen = Color(0xFF16A34A);
+const Color _kAnyDeskRed = Color(0xFFDC2626);
+const Color _kAnyDeskBlue = Color(0xFF2563EB);
 
 Widget buildConnectionCard(Client client) {
   return Consumer<ServerModel>(
@@ -403,10 +403,10 @@ class _AnyDeskSidePanelState extends State<_AnyDeskSidePanel> {
   @override
   Widget build(BuildContext context) {
     final isDark = Theme.of(context).brightness == Brightness.dark;
-    final inactiveBg = isDark ? const Color(0xFF2A2D34) : const Color(0xFFD9DDE3);
-    final inactiveFg = isDark ? Colors.white70 : const Color(0xFF3A3F4B);
-    final bannerBg = isDark ? const Color(0xFF20232A) : const Color(0xFFF3F5F8);
-    final mutedColor = isDark ? Colors.white60 : const Color(0xFF5C6470);
+    final inactiveBg = isDark ? const Color(0xFF141C2B) : const Color(0xFFE2E8F0);
+    final inactiveFg = isDark ? Colors.white70 : const Color(0xFF334155);
+    final bannerBg = isDark ? const Color(0xFF111827) : const Color(0xFFF1F5F9);
+    final mutedColor = isDark ? Colors.white60 : const Color(0xFF475569);
     final client = widget.client;
 
     Widget buildTab(int index, String label) {
@@ -707,7 +707,7 @@ class _PrivilegeBoardState extends State<_PrivilegeBoard> {
       Function(bool)? onTap, String tooltipText,
       {required bool canModify}) {
     final isDark = Theme.of(context).brightness == Brightness.dark;
-    final offBg = isDark ? const Color(0xFF343842) : const Color(0xFFD5D9E0);
+    final offBg = isDark ? const Color(0xFF1E293B) : const Color(0xFFD5D9E0);
     final offIcon = isDark ? Colors.white38 : Colors.black38;
     return Tooltip(
       message: "$tooltipText: ${enabled ? "Ativado" : "Desativado"}",
@@ -716,9 +716,9 @@ class _PrivilegeBoardState extends State<_PrivilegeBoard> {
         color: enabled
             ? (canModify ? _kAnyDeskBlue : _kAnyDeskBlue.withOpacity(0.65))
             : offBg,
-        borderRadius: BorderRadius.circular(4.0),
+        borderRadius: BorderRadius.circular(7.0),
         child: InkWell(
-          borderRadius: BorderRadius.circular(4.0),
+          borderRadius: BorderRadius.circular(7.0),
           onTap: canModify
               ? () =>
                   checkClickTime(widget.client.id, () => onTap?.call(!enabled))
@@ -743,20 +743,71 @@ class _PrivilegeBoardState extends State<_PrivilegeBoard> {
         bind.mainGetBuildinOption(key: kOptionEnablePermChangeInAcceptWindow) !=
             'N';
     final isDark = Theme.of(context).brightness == Brightness.dark;
+    final hasControl = client.keyboard;
+    void applyQuickMode(bool fullControl) {
+      checkClickTime(widget.client.id, () {
+        for (final perm in ['keyboard', 'clipboard', 'file']) {
+          bind.cmSwitchPermission(
+            connId: client.id,
+            name: perm,
+            enabled: fullControl,
+          );
+        }
+        setState(() {
+          client.keyboard = fullControl;
+          client.clipboard = fullControl;
+          client.file = fullControl;
+        });
+      });
+    }
+
     return Container(
       width: double.infinity,
-      height: 136.0,
+      height: 142.0,
       margin: const EdgeInsets.only(top: 4.0, bottom: 8.0),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Text(
-            'Permissões',
-            style: TextStyle(
-              fontSize: 13,
-              fontWeight: FontWeight.w600,
-              color: isDark ? Colors.white70 : const Color(0xFF4A5568),
-            ),
+          Row(
+            mainAxisAlignment: MainAxisAlignment.spaceBetween,
+            children: [
+              Text(
+                'Permissões',
+                style: TextStyle(
+                  fontSize: 13,
+                  fontWeight: FontWeight.w600,
+                  color: isDark ? Colors.white70 : const Color(0xFF4A5568),
+                ),
+              ),
+              if (canModifyPermission && client.type_() != ClientType.camera)
+                InkWell(
+                  borderRadius: BorderRadius.circular(999),
+                  onTap: () => applyQuickMode(!hasControl),
+                  child: Container(
+                    padding: const EdgeInsets.symmetric(
+                        horizontal: 8, vertical: 3),
+                    decoration: BoxDecoration(
+                      color: (hasControl ? _kAnyDeskGreen : _kAnyDeskBlue)
+                          .withOpacity(0.15),
+                      borderRadius: BorderRadius.circular(999),
+                      border: Border.all(
+                        color: (hasControl ? _kAnyDeskGreen : _kAnyDeskBlue)
+                            .withOpacity(0.4),
+                      ),
+                    ),
+                    child: Text(
+                      hasControl ? 'Controle total' : 'Somente ver',
+                      style: TextStyle(
+                        fontSize: 11,
+                        fontWeight: FontWeight.w600,
+                        color: hasControl
+                            ? const Color(0xFF4ADE80)
+                            : const Color(0xFF60A5FA),
+                      ),
+                    ),
+                  ),
+                ),
+            ],
           ).marginOnly(bottom: 8.0),
           Expanded(
             child: GridView.count(
@@ -1227,7 +1278,7 @@ class _CmControlPanel extends StatelessWidget {
       maxLines: 1,
       overflow: TextOverflow.ellipsis,
     );
-    final borderRadius = BorderRadius.circular(4.0);
+    final borderRadius = BorderRadius.circular(8.0);
     final btn = Container(
       height: 38,
       decoration: BoxDecoration(
