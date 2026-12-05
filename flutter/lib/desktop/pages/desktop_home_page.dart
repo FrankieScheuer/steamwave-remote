@@ -132,7 +132,7 @@ class _DesktopHomePageState extends State<DesktopHomePage>
                 mainAxisSize: MainAxisSize.min,
                 children: [
                   Text(
-                    'SteamWave Suporte',
+                    'RustDesk',
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
                     style: TextStyle(
@@ -142,7 +142,7 @@ class _DesktopHomePageState extends State<DesktopHomePage>
                     ),
                   ),
                   Text(
-                    shortSteamWaveVersionLabel(kSteamWaveBuildVersion),
+                    'v1.5.3',
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
                     style: TextStyle(
@@ -159,7 +159,7 @@ class _DesktopHomePageState extends State<DesktopHomePage>
             ),
             if (isWindows)
               Tooltip(
-                message: 'Verificar atualizações ($kSteamWaveBuildVersion)',
+                message: 'Verificar atualizações',
                 child: InkWell(
                   borderRadius: BorderRadius.circular(6),
                   onTap: () =>
@@ -567,7 +567,7 @@ class _DesktopHomePageState extends State<DesktopHomePage>
           ),
           if (!isOutgoingOnly)
             Text(
-              'Envie o ID abaixo para o suporte SteamWave conectar ao seu PC.',
+              'Envie o ID abaixo para receber atendimento remoto no seu PC.',
               overflow: TextOverflow.clip,
               style: Theme.of(context).textTheme.bodySmall,
             ),

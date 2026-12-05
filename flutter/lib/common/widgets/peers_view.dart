@@ -326,7 +326,7 @@ class _PeersViewState extends State<_PeersView>
                   const SizedBox(width: 10),
                   Expanded(
                     child: Text(
-                      'Como receber suporte SteamWave',
+                      'Como receber suporte remoto',
                       style: TextStyle(
                         fontSize: 14.5,
                         fontWeight: FontWeight.w700,
@@ -339,8 +339,8 @@ class _PeersViewState extends State<_PeersView>
               const SizedBox(height: 12),
               buildStep('1', 'Copie seu ID',
                   'clique no botão azul "Copiar meu ID" no painel à esquerda.'),
-              buildStep('2', 'Envie ao suporte',
-                  'cole o ID na conversa com o técnico da SteamWave.'),
+              buildStep('2', 'Envie ao atendimento',
+                  'cole o ID na conversa com quem vai te atender.'),
               buildStep('3', 'Aceite a conexão',
                   'clique em "Aceitar como Admin" quando a janela aparecer.'),
               const SizedBox(height: 10),

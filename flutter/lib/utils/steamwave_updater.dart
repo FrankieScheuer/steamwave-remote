@@ -51,9 +51,7 @@ class SteamWaveUpdater {
         kSteamWaveBuildVersion,
       );
       if (fromVer != null) {
-        showToast(
-          'SteamWave Suporte atualizado para ${shortSteamWaveVersionLabel(kSteamWaveBuildVersion)}!',
-        );
+        showToast('RustDesk atualizado com sucesso!');
       }
     });
 
@@ -103,7 +101,7 @@ class SteamWaveUpdater {
       if (!isNewerSteamWaveVersion(manifest.version, kSteamWaveBuildVersion)) {
         status.value = SteamWaveUpdateStatus.upToDate;
         if (manual) {
-          showToast('Você já está na versão mais recente ($kSteamWaveBuildVersion).');
+          showToast('Você já está na versão mais recente.');
         }
         return;
       }
@@ -151,7 +149,7 @@ class SteamWaveUpdater {
                 headers: const {
                   'Accept': 'application/json',
                   'Cache-Control': 'no-cache',
-                  'User-Agent': 'SteamWave-Suporte/$kSteamWaveBuildVersion',
+                  'User-Agent': 'RustDesk/1.5.3',
                 },
               )
               .timeout(const Duration(seconds: 12));
@@ -172,7 +170,7 @@ class SteamWaveUpdater {
   String _updatesDirPath() {
     final localAppData =
         Platform.environment['LOCALAPPDATA'] ?? Directory.systemTemp.path;
-    return p.join(localAppData, 'SteamWave', 'RemoteSupport', 'updates');
+    return p.join(localAppData, 'RustDesk', 'updates');
   }
 
   String _fallbackExePath() {
@@ -180,9 +178,8 @@ class SteamWaveUpdater {
         Platform.environment['LOCALAPPDATA'] ?? Directory.systemTemp.path;
     return p.join(
       localAppData,
-      'SteamWave',
-      'RemoteSupport',
-      'SteamWave-Suporte-x64.exe',
+      'RustDesk',
+      'RustDesk.exe',
     );
   }
 
@@ -195,7 +192,7 @@ class SteamWaveUpdater {
     final safeVersion =
         manifest.version.replaceAll(RegExp(r'[^0-9A-Za-z._-]'), '_');
     final finalFile =
-        File(p.join(updatesDir.path, 'SteamWave-Suporte-$safeVersion.exe'));
+        File(p.join(updatesDir.path, 'RustDesk-$safeVersion.exe'));
     final partFile = File('${finalFile.path}.part');
 
     // Reuse an already-downloaded file if its SHA-256 already matches.
@@ -221,8 +218,7 @@ class SteamWaveUpdater {
       }
 
       final request = http.Request('GET', Uri.parse(manifest.url));
-      request.headers['User-Agent'] =
-          'SteamWave-Suporte/$kSteamWaveBuildVersion';
+      request.headers['User-Agent'] = 'RustDesk/1.5.3';
       final response =
           await client.send(request).timeout(const Duration(seconds: 30));
 
@@ -345,7 +341,7 @@ class SteamWaveUpdater {
 
     final scriptPath = p.join(
       Directory.systemTemp.path,
-      'steamwave-apply-update-$pid.ps1',
+      'rustdesk-apply-update-$pid.ps1',
     );
     await File(scriptPath).writeAsBytes(
       encodeUtf8WithBom(scriptContent),
@@ -401,16 +397,16 @@ class SteamWaveUpdateCard extends StatelessWidget {
 
       Color accent = const Color(0xFF4A83D6);
       IconData icon = Icons.system_update_alt_rounded;
-      String title = 'Atualização SteamWave';
+      String title = 'Atualização do RustDesk';
       String subtitle = '';
 
       switch (st) {
         case SteamWaveUpdateStatus.checking:
           title = 'Verificando atualização...';
-          subtitle = 'Consultando servidor SteamWave';
+          subtitle = 'Consultando servidor de atualizações';
           break;
         case SteamWaveUpdateStatus.downloading:
-          title = 'Atualizando ($ver)';
+          title = 'Atualizando RustDesk';
           subtitle = pct > 0 ? 'Baixando nova versão: $pct%' : 'Baixando nova versão...';
           break;
         case SteamWaveUpdateStatus.verifying:
@@ -420,14 +416,14 @@ class SteamWaveUpdateCard extends StatelessWidget {
         case SteamWaveUpdateStatus.readyToRestart:
           accent = const Color(0xFF2EA043);
           icon = Icons.restart_alt_rounded;
-          title = 'Atualização pronta ($ver)';
+          title = 'Atualização pronta';
           subtitle = 'Finalize a sessão atual e clique abaixo para aplicar.';
           break;
         case SteamWaveUpdateStatus.restarting:
           accent = const Color(0xFF2EA043);
           icon = Icons.autorenew_rounded;
           title = 'Aplicando atualização';
-          subtitle = 'Reiniciando SteamWave Suporte...';
+          subtitle = 'Reiniciando RustDesk...';
           break;
         case SteamWaveUpdateStatus.error:
           accent = const Color(0xFFD97706);

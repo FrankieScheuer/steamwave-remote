@@ -983,7 +983,7 @@ class _PeerIdBadge extends StatelessWidget {
         final routeLabel = direct == true
             ? 'Conexão direta (P2P)'
             : direct == false
-                ? 'Via servidor SteamWave (Relay)'
+                ? 'Via servidor relay'
                 : 'Conexão criptografada';
         final fps = ffi.qualityMonitorModel.data.fps?.trim() ?? '';
         final tooltipText = [

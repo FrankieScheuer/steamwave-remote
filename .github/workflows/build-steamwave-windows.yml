@@ -6,7 +6,7 @@ on:
       release_tag:
         description: "GitHub Release tag (e.g. v1.5.3-steamwave.1)"
         required: false
-        default: "v1.5.3-steamwave.6"
+        default: "v1.5.3-steamwave.7"
   push:
     branches:
       - main
@@ -39,7 +39,7 @@ jobs:
 
       - name: Apply SteamWave server & adaptive-view patches
         env:
-          STEAMWAVE_VERSION: ${{ inputs.release_tag || 'v1.5.3-steamwave.6' }}
+          STEAMWAVE_VERSION: ${{ inputs.release_tag || 'v1.5.3-steamwave.7' }}
         run: python3 steamwave/apply-patches.py
 
       - name: Install prerequisites
@@ -187,7 +187,7 @@ jobs:
 
       - name: Apply SteamWave server & adaptive-view patches
         env:
-          STEAMWAVE_VERSION: ${{ inputs.release_tag || 'v1.5.3-steamwave.6' }}
+          STEAMWAVE_VERSION: ${{ inputs.release_tag || 'v1.5.3-steamwave.7' }}
         run: python3 steamwave/apply-patches.py
 
       - name: Restore bridge files
@@ -295,29 +295,26 @@ jobs:
           python3 ./generate.py -f ../../rustdesk/ -o . -e ../../rustdesk/rustdesk.exe
           popd
           mkdir -p ./DistOutput
-          mv ./target/release/rustdesk-portable-packer.exe ./DistOutput/SteamWave-Suporte-x64.exe
-          sha256sum ./DistOutput/SteamWave-Suporte-x64.exe > ./DistOutput/SteamWave-Suporte-x64.exe.sha256
-          cat ./DistOutput/SteamWave-Suporte-x64.exe.sha256
+          mv ./target/release/rustdesk-portable-packer.exe ./DistOutput/RustDesk.exe
+          sha256sum ./DistOutput/RustDesk.exe > ./DistOutput/RustDesk.exe.sha256
+          cat ./DistOutput/RustDesk.exe.sha256
 
-      - name: Upload SteamWave-Suporte-x64.exe artifact
+      - name: Upload RustDesk.exe artifact
         uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7.0.1
         with:
-          name: steamwave-suporte-windows-x64
+          name: rustdesk-windows-x64
           path: ./DistOutput/*
 
       - name: Publish GitHub Release
         uses: softprops/action-gh-release@de2c0eb89ae2a093876385947365aca7b0e5f844 # v1
         with:
-          tag_name: ${{ inputs.release_tag || 'v1.5.3-steamwave.6' }}
-          name: "SteamWave Suporte (${{ inputs.release_tag || 'v1.5.3-steamwave.6' }})"
+          tag_name: ${{ inputs.release_tag || 'v1.5.3-steamwave.7' }}
+          name: "RustDesk (${{ inputs.release_tag || 'v1.5.3-steamwave.7' }})"
           body: |
-            Pacote completo de redesign visual **SteamWave Suporte** (`v1.5.3-steamwave.6`) — atualização automática para quem já está na `.4` ou `.5`:
-            - **Tela inicial redesenhada:** barra superior/abas unificadas ao tema escuro SteamWave, card de **Seu ID** com feedback animado **ID copiado! ✓**, guia visual **Como receber suporte em 3 passos** no estado vazio e botão rápido **Claro/Escuro** no rodapé
-            - **Cards de Recentes e Favoritos modernos:** gradiente escuro SteamWave uniforme (sem cores aleatórias) com botão **Conectar** em 1 clique
-            - **Card de conexão ("Conectando..."):** visual próprio com logo SteamWave e indicador refinado
-            - **Janela do cliente + Chat:** tema escuro harmonizado, bolhas modernas no chat e alternador rápido **Controle total / Somente ver** acima das permissões
-            - **Barra remota glass organizada:** divisores por grupo e paleta sóbria para deixar o foco total na tela do cliente
-            - **Configurações enxutas + aba Sobre da SteamWave:** removidas abas que confundiam (Conta Pro, Rede, Impressora) e aba Sobre dedicada com botão **Verificar atualizações** e links oficiais SteamWave
+            Compilação white-label **RustDesk** (`v1.5.3-steamwave.7`) para atendimento remoto de revendedores:
+            - Identidade original **RustDesk** (nome, ícone, janelas, bandeja, metadados e executável `RustDesk.exe`), sem menção externa à marca da plataforma
+            - Servidor privado criptografado e auto-update silencioso verificado por SHA-256 embutidos
+            - Interface moderna dark em PT-BR, aprovação por clique sem senha, janela maximizada e barra remota com atalhos de suporte
           files: |
-            ./DistOutput/SteamWave-Suporte-x64.exe
-            ./DistOutput/SteamWave-Suporte-x64.exe.sha256
+            ./DistOutput/RustDesk.exe
+            ./DistOutput/RustDesk.exe.sha256

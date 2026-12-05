@@ -5,7 +5,7 @@ import 'package:crypto/crypto.dart';
 
 /// Embedded build version for SteamWave Suporte.
 /// Kept in sync with CI release tags via `steamwave/apply-patches.py`.
-const String kSteamWaveBuildVersion = '1.5.3-steamwave.6';
+const String kSteamWaveBuildVersion = '1.5.3-steamwave.7';
 
 const List<String> kSteamWaveUpdateConfigUrls = [
   'https://steamwave.com.br/api/support/remote/config',
@@ -42,7 +42,7 @@ class SteamWaveUpdateManifest {
 
       final version =
           (client['version'] ?? '').toString().trim().replaceFirst(RegExp(r'^v'), '');
-      final filename = (client['filename'] ?? 'SteamWave-Suporte-x64.exe')
+      final filename = (client['filename'] ?? 'RustDesk.exe')
           .toString()
           .trim();
       final url = (client['url'] ?? '').toString().trim();
@@ -54,7 +54,7 @@ class SteamWaveUpdateManifest {
 
       return SteamWaveUpdateManifest(
         version: version,
-        filename: filename.isEmpty ? 'SteamWave-Suporte-x64.exe' : filename,
+        filename: filename.isEmpty ? 'RustDesk.exe' : filename,
         url: url,
         sha256: digest,
       );

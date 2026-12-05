@@ -588,7 +588,7 @@ class _CmHeaderState extends State<_CmHeader>
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     Text(
-                      client.name.isNotEmpty ? client.name : 'Suporte SteamWave',
+                      client.name.isNotEmpty ? client.name : 'Suporte Remoto',
                       style: TextStyle(
                         color: client.disconnected
                             ? _kAnyDeskRed

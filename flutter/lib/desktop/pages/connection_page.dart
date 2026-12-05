@@ -125,28 +125,6 @@ class _OnlineStatusWidgetState extends State<OnlineStatusWidget> {
           if (!isIncomingOnly) const Spacer(),
           if (!isIncomingOnly)
             Tooltip(
-              message: 'Abrir página de suporte SteamWave',
-              child: InkWell(
-                borderRadius: BorderRadius.circular(6),
-                onTap: () => launchUrlString('https://steamwave.com.br/suporte-remoto'),
-                child: Padding(
-                  padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 5),
-                  child: Text(
-                    'steamwave.com.br',
-                    style: TextStyle(
-                      fontSize: 12,
-                      color: Theme.of(context)
-                          .textTheme
-                          .bodySmall
-                          ?.color
-                          ?.withOpacity(0.65),
-                    ),
-                  ),
-                ),
-              ),
-            ),
-          if (!isIncomingOnly)
-            Tooltip(
               message: isDark ? 'Mudar para tema claro' : 'Mudar para tema escuro',
               child: IconButton(
                 iconSize: 17,
@@ -190,10 +168,10 @@ class _OnlineStatusWidgetState extends State<OnlineStatusWidget> {
       _svcStopped.value
           ? 'Serviço parado'
           : stateGlobal.svcStatus.value == SvcStatus.connecting
-              ? 'Conectando ao servidor SteamWave...'
+              ? 'Conectando ao servidor...'
               : stateGlobal.svcStatus.value == SvcStatus.notReady
-                  ? 'Sem conexão com o servidor SteamWave — verifique sua internet/firewall'
-                  : 'Pronto · Servidor SteamWave',
+                  ? 'Sem conexão com o servidor — verifique sua internet/firewall'
+                  : 'Pronto · Servidor privado',
       style: TextStyle(fontSize: em),
     );
   }

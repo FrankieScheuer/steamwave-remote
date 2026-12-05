@@ -83,12 +83,12 @@ fn make_tray() -> hbb_common::ResultType<()> {
     let tooltip = |count: usize| {
         if count == 0 {
             format!(
-                "SteamWave Suporte — {}",
+                "RustDesk — {}",
                 translate("Service is running".to_owned()),
             )
         } else {
             format!(
-                "SteamWave Suporte — {}\n{}",
+                "RustDesk — {}\n{}",
                 translate("Ready".to_owned()),
                 translate("{".to_string() + &format!("{count}") + "} sessions"),
             )

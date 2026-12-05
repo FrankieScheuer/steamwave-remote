@@ -924,7 +924,7 @@ class OverlayDialogManager {
                       ),
                       const SizedBox(width: 8),
                       Text(
-                        'SteamWave Suporte',
+                        'RustDesk',
                         style: TextStyle(
                           fontSize: 13.5,
                           fontWeight: FontWeight.w700,
@@ -2907,7 +2907,7 @@ Future<void> onActiveWindowChanged() async {
     } catch (err) {
       debugPrintStack(label: "$err");
     } finally {
-      debugPrint("Start closing SteamWave Suporte...");
+      debugPrint("Start closing RustDesk...");
       if (isWindows) {
         bind.mainOnMainWindowClose();
       }
@@ -3088,7 +3088,7 @@ int versionCmp(String v1, String v2) {
 }
 
 String getWindowName({WindowType? overrideType}) {
-  const name = 'SteamWave Suporte';
+  const name = 'RustDesk';
   switch (overrideType ?? kWindowType) {
     case WindowType.Main:
       return name;

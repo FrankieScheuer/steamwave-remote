@@ -2588,7 +2588,7 @@ class _AboutState extends State<_About> {
       final isDark = Theme.of(context).brightness == Brightness.dark;
       return SingleChildScrollView(
         controller: scrollController,
-        child: _Card(title: 'Sobre o SteamWave Suporte', children: [
+        child: _Card(title: 'Sobre o RustDesk', children: [
           Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
@@ -2605,7 +2605,7 @@ class _AboutState extends State<_About> {
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
                         Text(
-                          'SteamWave Suporte',
+                          'RustDesk',
                           style: TextStyle(
                             fontSize: 18,
                             fontWeight: FontWeight.w800,
@@ -2614,7 +2614,7 @@ class _AboutState extends State<_About> {
                         ),
                         const SizedBox(height: 2),
                         Text(
-                          'Versão $kSteamWaveBuildVersion (base RustDesk $version)',
+                          'Versão $version',
                           style: TextStyle(
                             fontSize: 12.5,
                             color: Theme.of(context)
@@ -2650,7 +2650,7 @@ class _AboutState extends State<_About> {
                     children: [
                       Text('Seu ID: $myId')
                           .marginSymmetric(vertical: 3.0),
-                      const Text('Servidor: steamwave.shop (criptografia ponta a ponta)')
+                      const Text('Conexão: Criptografia ponta a ponta')
                           .marginSymmetric(vertical: 3.0),
                       Text('Compilação: $buildDate')
                           .marginSymmetric(vertical: 3.0),
@@ -2676,18 +2676,10 @@ class _AboutState extends State<_About> {
                     ),
                   OutlinedButton.icon(
                     onPressed: () {
-                      launchUrlString('https://steamwave.com.br/suporte-remoto');
+                      launchUrlString('https://rustdesk.com');
                     },
                     icon: const Icon(Icons.open_in_new_rounded, size: 15),
-                    label: const Text('Site SteamWave'),
-                  ),
-                  OutlinedButton.icon(
-                    onPressed: () {
-                      launchUrlString(
-                          'https://github.com/FrankieScheuer/steamwave-remote');
-                    },
-                    icon: const Icon(Icons.code_rounded, size: 15),
-                    label: const Text('Código-fonte (AGPL-3.0)'),
+                    label: const Text('Site oficial'),
                   ),
                 ],
               ),
@@ -2708,12 +2700,12 @@ class _AboutState extends State<_About> {
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
                       const Text(
-                        'Cliente de suporte remoto personalizado pela SteamWave.',
+                        'RustDesk — Acesso remoto open-source.',
                         style: TextStyle(fontWeight: FontWeight.w700),
                       ),
                       const SizedBox(height: 4),
                       Text(
-                        'Baseado no projeto open-source RustDesk ($license) · Copyright © ${DateTime.now().toString().substring(0, 4)} Purslane Tech Pte. Ltd.',
+                        'Licença $license · Copyright © ${DateTime.now().toString().substring(0, 4)} Purslane Tech Pte. Ltd.',
                         style: TextStyle(
                           fontSize: 11.5,
                           color: Theme.of(context)

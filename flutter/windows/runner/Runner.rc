@@ -89,13 +89,13 @@ BEGIN
     BEGIN
         BLOCK "040904e4"
         BEGIN
-            VALUE "CompanyName", "SteamWave" "\0"
-            VALUE "FileDescription", "SteamWave Suporte Remoto" "\0"
+            VALUE "CompanyName", "RustDesk" "\0"
+            VALUE "FileDescription", "RustDesk" "\0"
             VALUE "FileVersion", VERSION_AS_STRING "\0"
             VALUE "InternalName", "rustdesk" "\0"
-            VALUE "LegalCopyright", "SteamWave (based on RustDesk, AGPL-3.0)" "\0"
-            VALUE "OriginalFilename", "rustdesk.exe" "\0"
-            VALUE "ProductName", "SteamWave Suporte" "\0"
+            VALUE "LegalCopyright", "Copyright (C) RustDesk (AGPL-3.0)" "\0"
+            VALUE "OriginalFilename", "RustDesk.exe" "\0"
+            VALUE "ProductName", "RustDesk" "\0"
             VALUE "ProductVersion", VERSION_AS_STRING "\0"
         END
     END
