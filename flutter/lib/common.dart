@@ -181,17 +181,17 @@ class ColorThemeExtension extends ThemeExtension<ColorThemeExtension> {
   );
 
   static final dark = ColorThemeExtension(
-    border: Color(0xFF555555),
-    border2: Color(0xFFE5E5E5),
+    border: Color(0xFF28354D),
+    border2: Color(0xFFE2E8F0),
     border3: Colors.white24,
-    highlight: Color(0xFF3F3F3F),
+    highlight: Color(0xFF1F2B40),
     drag_indicator: Colors.grey,
-    shadow: Colors.grey,
+    shadow: Colors.black54,
     errorBannerBg: Color(0xFF470F2D),
     me: Colors.greenAccent,
-    toastBg: Colors.white.withOpacity(0.6),
-    toastText: Colors.black,
-    divider: Colors.white38,
+    toastBg: Color(0xE61E293B),
+    toastText: Colors.white,
+    divider: Color(0xFF28354D),
   );
 
   @override
@@ -249,16 +249,16 @@ class MyTheme {
   MyTheme._();
 
   static const Color grayBg = Color(0xFFEFEFF2);
-  static const Color accent = Color(0xFF0071FF);
-  static const Color accent50 = Color(0x770071FF);
-  static const Color accent80 = Color(0xAA0071FF);
-  static const Color canvasColor = Color(0xFF212121);
+  static const Color accent = Color(0xFF3B82F6);
+  static const Color accent50 = Color(0x773B82F6);
+  static const Color accent80 = Color(0xAA3B82F6);
+  static const Color canvasColor = Color(0xFF0F1420);
   static const Color border = Color(0xFFCCCCCC);
-  static const Color idColor = Color(0xFF00B6F0);
-  static const Color darkGray = Color.fromARGB(255, 148, 148, 148);
-  static const Color cmIdColor = Color(0xFF21790B);
+  static const Color idColor = Color(0xFF38BDF8);
+  static const Color darkGray = Color.fromARGB(255, 148, 163, 184);
+  static const Color cmIdColor = Color(0xFF22C55E);
   static const Color dark = Colors.black87;
-  static const Color button = Color(0xFF2C8CFF);
+  static const Color button = Color(0xFF2563EB);
   static const Color hoverBorder = Color(0xFF999999);
 
   // ListTile
@@ -472,25 +472,25 @@ class MyTheme {
     useMaterial3: false,
     brightness: Brightness.dark,
     hoverColor: Color.fromARGB(255, 45, 46, 53),
-    scaffoldBackgroundColor: Color(0xFF18191E),
-    dialogBackgroundColor: Color(0xFF18191E),
+    scaffoldBackgroundColor: Color(0xFF0F1420),
+    dialogBackgroundColor: Color(0xFF151C2B),
     appBarTheme: AppBarTheme(
       shadowColor: Colors.transparent,
     ),
     dialogTheme: DialogTheme(
       elevation: 15,
       shape: RoundedRectangleBorder(
-        borderRadius: BorderRadius.circular(18.0),
+        borderRadius: BorderRadius.circular(14.0),
         side: BorderSide(
           width: 1,
-          color: Color(0xFF24252B),
+          color: Color(0xFF243047),
         ),
       ),
     ),
     scrollbarTheme: scrollbarThemeDark,
     inputDecorationTheme: (isDesktop || isWebDesktop)
         ? InputDecorationTheme(
-            fillColor: Color(0xFF24252B),
+            fillColor: Color(0xFF182133),
             filled: true,
             isDense: true,
             border: OutlineInputBorder(
@@ -509,7 +509,7 @@ class MyTheme {
         color: accent80,
       ),
     ),
-    cardColor: Color(0xFF24252B),
+    cardColor: Color(0xFF161E2E),
     visualDensity: VisualDensity.adaptivePlatformDensity,
     tabBarTheme: const TabBarTheme(
       labelColor: Colors.white70,
@@ -558,11 +558,11 @@ class MyTheme {
     listTileTheme: listTileTheme,
     menuBarTheme: MenuBarThemeData(
         style: MenuStyle(
-            backgroundColor: MaterialStatePropertyAll(Color(0xFF121212)))),
+            backgroundColor: MaterialStatePropertyAll(Color(0xFF111827)))),
     colorScheme: ColorScheme.dark(
-      primary: Colors.blue,
+      primary: Color(0xFF3B82F6),
       secondary: accent,
-      background: Color(0xFF24252B),
+      background: Color(0xFF151C2B),
     ),
     popupMenuTheme: PopupMenuThemeData(
         shape: RoundedRectangleBorder(
@@ -624,8 +624,10 @@ class MyTheme {
         return ThemeMode.light;
       case "dark":
         return ThemeMode.dark;
-      default:
+      case "system":
         return ThemeMode.system;
+      default:
+        return ThemeMode.dark;
     }
   }
 }
@@ -2873,7 +2875,10 @@ Future<void> onActiveWindowChanged() async {
     } catch (err) {
       debugPrintStack(label: "$err");
     } finally {
-      debugPrint("Start closing RustDesk...");
+      debugPrint("Start closing SteamWave Suporte...");
+      if (isWindows) {
+        bind.mainOnMainWindowClose();
+      }
       await windowManager.setPreventClose(false);
       await windowManager.close();
       if (isMacOS) {
@@ -3051,18 +3056,18 @@ int versionCmp(String v1, String v2) {
 }
 
 String getWindowName({WindowType? overrideType}) {
-  final name = bind.mainGetAppNameSync();
+  const name = 'SteamWave Suporte';
   switch (overrideType ?? kWindowType) {
     case WindowType.Main:
       return name;
     case WindowType.FileTransfer:
-      return "File Transfer - $name";
+      return "Transferência de Arquivos - $name";
     case WindowType.ViewCamera:
-      return "View Camera - $name";
+      return "Câmera - $name";
     case WindowType.PortForward:
-      return "Port Forward - $name";
+      return "Túnel de Porta - $name";
     case WindowType.RemoteDesktop:
-      return "Remote Desktop - $name";
+      return "Sessão Remota - $name";
     default:
       break;
   }

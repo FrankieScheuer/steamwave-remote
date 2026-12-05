@@ -157,5 +157,22 @@ void main() {
       final bytes = encodeUtf8WithBom(script);
       expect(bytes.sublist(0, 3), equals([0xEF, 0xBB, 0xBF]));
     });
+
+    test('writes and consumes post-update marker exactly once', () async {
+      final dir = await Directory.systemTemp.createTemp('sw_marker_test_');
+      try {
+        await writePostUpdateMarker(dir, '1.5.3-steamwave.4');
+        final first = await consumePostUpdateMarker(dir, '1.5.3-steamwave.5');
+        expect(first, '1.5.3-steamwave.4');
+        final second = await consumePostUpdateMarker(dir, '1.5.3-steamwave.5');
+        expect(second, isNull);
+
+        await writePostUpdateMarker(dir, '1.5.3-steamwave.5');
+        final same = await consumePostUpdateMarker(dir, '1.5.3-steamwave.5');
+        expect(same, isNull);
+      } finally {
+        await dir.delete(recursive: true);
+      }
+    });
   });
 }

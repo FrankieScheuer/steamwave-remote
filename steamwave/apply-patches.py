@@ -45,6 +45,12 @@ replacements = [
         '            keys::OPTION_VIEW_STYLE => self.get_string(key, "adaptive", vec!["original"]),',
         "OPTION_VIEW_STYLE desktop default -> adaptive",
     ),
+    (
+        '            keys::OPTION_ENABLE_FILE_COPY_PASTE => self.get_string(key, "Y", vec!["", "N"]),',
+        '            keys::OPTION_ENABLE_FILE_COPY_PASTE => self.get_string(key, "Y", vec!["", "N"]),\n'
+        '            "show_remote_cursor" => self.get_string(key, "Y", vec!["", "N"]),',
+        "show_remote_cursor default -> Y",
+    ),
 ]
 
 # Normalize CRLF just in case Windows checkout introduced it

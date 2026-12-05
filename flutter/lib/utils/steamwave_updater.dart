@@ -45,6 +45,18 @@ class SteamWaveUpdater {
     if (!isWindows || desktopType != DesktopType.main) return;
     _started = true;
 
+    Future.delayed(const Duration(milliseconds: 1500), () async {
+      final fromVer = await consumePostUpdateMarker(
+        Directory(_updatesDirPath()),
+        kSteamWaveBuildVersion,
+      );
+      if (fromVer != null) {
+        showToast(
+          'SteamWave Suporte atualizado para ${shortSteamWaveVersionLabel(kSteamWaveBuildVersion)}!',
+        );
+      }
+    });
+
     Future.delayed(const Duration(seconds: 2), () {
       checkAndUpdate(manual: false);
     });
@@ -338,6 +350,10 @@ class SteamWaveUpdater {
     await File(scriptPath).writeAsBytes(
       encodeUtf8WithBom(scriptContent),
       flush: true,
+    );
+    await writePostUpdateMarker(
+      Directory(_updatesDirPath()),
+      kSteamWaveBuildVersion,
     );
 
     await Process.start(

@@ -6,7 +6,7 @@ on:
       release_tag:
         description: "GitHub Release tag (e.g. v1.5.3-steamwave.1)"
         required: false
-        default: "v1.5.3-steamwave.4"
+        default: "v1.5.3-steamwave.5"
   push:
     branches:
       - main
@@ -39,7 +39,7 @@ jobs:
 
       - name: Apply SteamWave server & adaptive-view patches
         env:
-          STEAMWAVE_VERSION: ${{ inputs.release_tag || 'v1.5.3-steamwave.4' }}
+          STEAMWAVE_VERSION: ${{ inputs.release_tag || 'v1.5.3-steamwave.5' }}
         run: python3 steamwave/apply-patches.py
 
       - name: Install prerequisites
@@ -129,9 +129,12 @@ jobs:
           cd flutter
           flutter pub get
           flutter analyze --no-fatal-infos --no-fatal-warnings \
+            lib/main.dart \
             lib/common.dart \
             lib/consts.dart \
             lib/models/chat_model.dart \
+            lib/models/peer_tab_model.dart \
+            lib/common/widgets/connection_page_title.dart \
             lib/utils/steamwave_update_core.dart \
             lib/utils/steamwave_updater.dart \
             lib/desktop/pages/server_page.dart \
@@ -179,7 +182,7 @@ jobs:
 
       - name: Apply SteamWave server & adaptive-view patches
         env:
-          STEAMWAVE_VERSION: ${{ inputs.release_tag || 'v1.5.3-steamwave.4' }}
+          STEAMWAVE_VERSION: ${{ inputs.release_tag || 'v1.5.3-steamwave.5' }}
         run: python3 steamwave/apply-patches.py
 
       - name: Restore bridge files
@@ -300,16 +303,15 @@ jobs:
       - name: Publish GitHub Release
         uses: softprops/action-gh-release@de2c0eb89ae2a093876385947365aca7b0e5f844 # v1
         with:
-          tag_name: ${{ inputs.release_tag || 'v1.5.3-steamwave.4' }}
-          name: "SteamWave Suporte (${{ inputs.release_tag || 'v1.5.3-steamwave.4' }})"
+          tag_name: ${{ inputs.release_tag || 'v1.5.3-steamwave.5' }}
+          name: "SteamWave Suporte (${{ inputs.release_tag || 'v1.5.3-steamwave.5' }})"
           body: |
-            Cliente personalizado **SteamWave Suporte** baseado no RustDesk 1.5.3:
-            - **Auto-update automático verificado por SHA-256:** busca novas versões na SteamWave (`steamwave.com.br` / `steamwave.shop`), baixa com barra de progresso, valida o hash SHA-256 e reinicia automaticamente quando ocioso (ou oferece botão para atualizar sem derrubar sessão ativa)
-            - **Janela maximizada (não cobre a barra de tarefas do Windows)** mantendo a tela completa do cliente ajustada (`adaptive`)
-            - **Sem senha:** aprovação 100% por clique em **Aceitar / Aceitar como Admin** (estilo AnyDesk)
-            - Servidor privado `steamwave.shop` e chave pública embutidos
-            - Janela de Aceitar + Permissões + Chat / Transferência de Arquivos estilo AnyDesk
-            - Barra de sessão remota sempre visível com atalhos de 1 clique (Ajustar tela, Maximizar janela, Arquivos)
+            Cliente personalizado **SteamWave Suporte** (`v1.5.3-steamwave.5`) — atualização automática disponível para quem está na `v1.5.3-steamwave.4`:
+            - **Visual e identidade 100% SteamWave:** ícone oficial no `.exe`, barra de tarefas, bandeja e splash; tema escuro SteamWave e idioma **Português (Brasil)** por padrão
+            - **Tela inicial simplificada:** apenas **Sessões recentes** e **Favoritos**, seu ID em destaque e conexão ao cliente em 1 clique
+            - **Janela de aceitação aprimorada:** abre centralizada com alerta sonoro, **Aceitar como Admin (Recomendado)** em destaque e tudo em PT-BR
+            - **Barra remota turbinada para suporte:** ping (ms) + indicador P2P/Relay ao vivo, seletor inline de monitores, atalhos de 1 clique para **Pedir Admin (UAC)**, **Ctrl+Alt+Del**, **Digitar texto copiado**, **Qualidade (Nítido/Balanceado/Fluido)** e **Silenciar som**
+            - **Padrões de qualidade + fechamento limpo + confirmação pós-update:** cursor remoto visível por padrão, liberação garantida do processo ao fechar e notificação automática após atualizar
           files: |
             ./DistOutput/SteamWave-Suporte-x64.exe
             ./DistOutput/SteamWave-Suporte-x64.exe.sha256

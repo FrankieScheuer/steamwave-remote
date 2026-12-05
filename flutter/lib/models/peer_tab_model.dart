@@ -24,8 +24,8 @@ class PeerTabModel with ChangeNotifier {
   int _currentTab = 0; // index in tabNames
   static const int maxTabCount = 5;
   static const List<String> tabNames = [
-    'Recent sessions',
-    'Favorites',
+    'Sessões recentes',
+    'Favoritos',
     'Discovered',
     'Address book',
     'Accessible devices',
@@ -40,9 +40,9 @@ class PeerTabModel with ChangeNotifier {
   List<bool> isEnabled = List.from([
     true,
     true,
-    !isWeb && bind.mainGetLocalOption(key: "disable-discovery-panel") != "Y",
-    !(bind.isDisableAb() || bind.isDisableAccount()),
-    !(bind.isDisableGroupPanel() || bind.isDisableAccount()),
+    false,
+    false,
+    false,
   ]);
   final List<bool> _isVisible = List.filled(maxTabCount, true, growable: false);
   List<bool> get isVisibleEnabled => () {

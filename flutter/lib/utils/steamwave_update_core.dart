@@ -5,7 +5,7 @@ import 'package:crypto/crypto.dart';
 
 /// Embedded build version for SteamWave Suporte.
 /// Kept in sync with CI release tags via `steamwave/apply-patches.py`.
-const String kSteamWaveBuildVersion = '1.5.3-steamwave.4';
+const String kSteamWaveBuildVersion = '1.5.3-steamwave.5';
 
 const List<String> kSteamWaveUpdateConfigUrls = [
   'https://steamwave.com.br/api/support/remote/config',
@@ -130,6 +130,41 @@ String escapePowerShellSingleQuoted(String value) {
 
 List<int> encodeUtf8WithBom(String text) {
   return <int>[0xEF, 0xBB, 0xBF, ...utf8.encode(text)];
+}
+
+const String kSteamWaveUpdatedFromMarker = '.updated-from';
+
+Future<void> writePostUpdateMarker(
+    Directory updatesDir, String fromVersion) async {
+  try {
+    if (!updatesDir.existsSync()) {
+      updatesDir.createSync(recursive: true);
+    }
+    final marker = File(
+        '${updatesDir.path}${Platform.pathSeparator}$kSteamWaveUpdatedFromMarker');
+    await marker.writeAsString(fromVersion.trim(), flush: true);
+  } catch (_) {}
+}
+
+/// Returns the previous version string once after an auto-update restart,
+/// deleting the marker file so the toast is shown only once.
+Future<String?> consumePostUpdateMarker(
+    Directory updatesDir, String currentVersion) async {
+  try {
+    final marker = File(
+        '${updatesDir.path}${Platform.pathSeparator}$kSteamWaveUpdatedFromMarker');
+    if (!marker.existsSync()) return null;
+    final fromVersion = (await marker.readAsString()).trim();
+    try {
+      marker.deleteSync();
+    } catch (_) {}
+    if (fromVersion.isEmpty || fromVersion == currentVersion.trim()) {
+      return null;
+    }
+    return fromVersion;
+  } catch (_) {
+    return null;
+  }
 }
 
 String buildWindowsSwapScript({

@@ -102,8 +102,10 @@ class _DesktopHomePageState extends State<DesktopHomePage>
         ),
         child: Row(
           children: [
-            const Icon(Icons.support_agent_rounded,
-                size: 18, color: Color(0xFF4A83D6)),
+            ClipRRect(
+              borderRadius: BorderRadius.circular(5),
+              child: loadIcon(22),
+            ),
             const SizedBox(width: 8),
             Expanded(
               child: Column(
@@ -261,7 +263,7 @@ class _DesktopHomePageState extends State<DesktopHomePage>
     return ChangeNotifierProvider.value(
       value: gFFI.serverModel,
       child: Container(
-        width: isIncomingOnly ? 280.0 : 200.0,
+        width: isIncomingOnly ? 280.0 : 228.0,
         color: Theme.of(context).colorScheme.background,
         child: Stack(
           children: [
@@ -343,14 +345,15 @@ class _DesktopHomePageState extends State<DesktopHomePage>
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
                         Text(
-                          translate("ID"),
+                          'Seu ID de suporte',
                           style: TextStyle(
-                              fontSize: 14,
+                              fontSize: 13,
+                              fontWeight: FontWeight.w600,
                               color: Theme.of(context)
                                   .textTheme
                                   .titleLarge
                                   ?.color
-                                  ?.withOpacity(0.5)),
+                                  ?.withOpacity(0.65)),
                         ).marginOnly(top: 5),
                         buildPopupMenu(context)
                       ],
@@ -361,17 +364,19 @@ class _DesktopHomePageState extends State<DesktopHomePage>
                       onDoubleTap: () {
                         Clipboard.setData(
                             ClipboardData(text: model.serverId.text));
-                        showToast(translate("Copied"));
+                        showToast('ID copiado!');
                       },
                       child: TextFormField(
                         controller: model.serverId,
                         readOnly: true,
                         decoration: InputDecoration(
                           border: InputBorder.none,
-                          contentPadding: EdgeInsets.only(top: 10, bottom: 10),
+                          contentPadding: EdgeInsets.only(top: 8, bottom: 8),
                         ),
                         style: TextStyle(
-                          fontSize: 22,
+                          fontSize: 24,
+                          fontWeight: FontWeight.w700,
+                          letterSpacing: 0.6,
                         ),
                       ).workaroundFreezeLinuxMint(),
                     ),
@@ -533,18 +538,21 @@ class _DesktopHomePageState extends State<DesktopHomePage>
                 Align(
                   alignment: Alignment.centerLeft,
                   child: Text(
-                    translate("Your Desktop"),
-                    style: Theme.of(context).textTheme.titleLarge,
+                    'Seu computador',
+                    style: Theme.of(context)
+                        .textTheme
+                        .titleLarge
+                        ?.copyWith(fontWeight: FontWeight.w700),
                   ),
                 ),
             ],
           ),
           SizedBox(
-            height: 10.0,
+            height: 6.0,
           ),
           if (!isOutgoingOnly)
             Text(
-              translate("desk_tip"),
+              'Envie o ID abaixo para o suporte SteamWave conectar ao seu PC.',
               overflow: TextOverflow.clip,
               style: Theme.of(context).textTheme.bodySmall,
             ),

@@ -336,10 +336,10 @@ class _ToolbarTheme {
   static const double height = 20.0;
   static const double dividerHeight = 12.0;
 
-  static const double buttonSize = 32;
+  static const double buttonSize = 28;
   static const double buttonHMargin = 2;
-  static const double buttonVMargin = 6;
-  static const double iconRadius = 8;
+  static const double buttonVMargin = 4;
+  static const double iconRadius = 7;
   static const double elevation = 3;
 
   static double dividerSpaceToAction = isWindows ? 8 : 14;
@@ -804,13 +804,18 @@ class _RemoteToolbarState extends State<RemoteToolbar> {
       BuildContext context, _ToolbarEdge edge, bool isHorizontal) {
     final List<Widget> toolbarItems = [];
     if (isHorizontal) {
-      toolbarItems.add(_PeerIdBadge(id: widget.id));
+      toolbarItems.add(_PeerIdBadge(id: widget.id, ffi: widget.ffi));
     }
     toolbarItems.add(_PinMenu(state: widget.state));
     toolbarItems.add(_FitScreenQuickButton(id: widget.id, ffi: widget.ffi));
     toolbarItems.add(_FullscreenQuickButton(setFullscreen: _setFullscreen));
     if (!isWeb && widget.ffi.connType == ConnType.defaultConn) {
       toolbarItems.add(_FileTransferQuickButton(id: widget.id, ffi: widget.ffi));
+      toolbarItems.add(_ElevateQuickButton(ffi: widget.ffi));
+      toolbarItems.add(_CtrlAltDelQuickButton(ffi: widget.ffi));
+      toolbarItems.add(_PasteKeystrokesQuickButton(ffi: widget.ffi));
+      toolbarItems.add(_QualityQuickButton(ffi: widget.ffi));
+      toolbarItems.add(_MuteAudioQuickButton(ffi: widget.ffi));
     }
     toolbarItems.add(Obx(() {
       final privacyModeState = PrivacyModeState.find(widget.id);
@@ -823,9 +828,6 @@ class _RemoteToolbarState extends State<RemoteToolbar> {
         return const Offstage();
       }
     }));
-    if (!isWebDesktop) {
-      toolbarItems.add(_MobileActionMenu(ffi: widget.ffi));
-    }
 
     toolbarItems.add(Obx(() {
       final privacyModeState = PrivacyModeState.find(widget.id);
@@ -855,9 +857,6 @@ class _RemoteToolbarState extends State<RemoteToolbar> {
       toolbarItems.add(_KeyboardMenu(id: widget.id, ffi: widget.ffi));
     }
     toolbarItems.add(_ChatMenu(id: widget.id, ffi: widget.ffi));
-    if (!isWeb) {
-      toolbarItems.add(_VoiceCallMenu(id: widget.id, ffi: widget.ffi));
-    }
     if (!isWeb) toolbarItems.add(_RecordMenu());
     toolbarItems.add(_CloseMenu(id: widget.id, ffi: widget.ffi));
     final toolbarBorderRadius = BorderRadius.all(Radius.circular(4.0));
@@ -942,36 +941,324 @@ class _RemoteToolbarState extends State<RemoteToolbar> {
 
 class _PeerIdBadge extends StatelessWidget {
   final String id;
-  const _PeerIdBadge({Key? key, required this.id}) : super(key: key);
+  final FFI ffi;
+  const _PeerIdBadge({Key? key, required this.id, required this.ffi})
+      : super(key: key);
 
   @override
   Widget build(BuildContext context) {
     final isDark = Theme.of(context).brightness == Brightness.dark;
-    return Container(
-      margin: const EdgeInsets.only(right: 6),
-      padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
-      decoration: BoxDecoration(
-        color: isDark
-            ? Colors.white.withOpacity(0.06)
-            : Colors.black.withOpacity(0.05),
-        borderRadius: BorderRadius.circular(4),
-      ),
-      child: Row(
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          const Icon(Icons.verified_user_rounded,
-              size: 14, color: Color(0xFF2EA043)),
-          const SizedBox(width: 5),
-          Text(
-            id,
-            style: TextStyle(
-              fontSize: 12,
-              fontWeight: FontWeight.w600,
-              color: isDark ? Colors.white : const Color(0xFF1F2937),
+    return AnimatedBuilder(
+      animation: Listenable.merge([ffi.qualityMonitorModel, ffi.ffiModel]),
+      builder: (context, _) {
+        final direct = ffi.ffiModel.direct;
+        final rawDelay = ffi.qualityMonitorModel.data.delay?.trim() ?? '';
+        final delayMs = int.tryParse(rawDelay.replaceAll(RegExp(r'[^0-9]'), ''));
+        Color pingColor = const Color(0xFF22C55E);
+        if (delayMs != null) {
+          if (delayMs >= 180) {
+            pingColor = const Color(0xFFEF4444);
+          } else if (delayMs >= 80) {
+            pingColor = const Color(0xFFF59E0B);
+          }
+        }
+        final routeLabel = direct == true
+            ? 'Conexão direta (P2P)'
+            : direct == false
+                ? 'Via servidor SteamWave (Relay)'
+                : 'Conexão criptografada';
+        final fps = ffi.qualityMonitorModel.data.fps?.trim() ?? '';
+        final tooltipText = [
+          routeLabel,
+          if (delayMs != null) 'Latência: ${delayMs}ms',
+          if (fps.isNotEmpty) 'FPS: $fps',
+          'Clique para mostrar/ocultar monitor de qualidade',
+        ].join(' · ');
+
+        return Tooltip(
+          message: tooltipText,
+          child: InkWell(
+            borderRadius: BorderRadius.circular(5),
+            onTap: () async {
+              await bind.sessionToggleOption(
+                  sessionId: ffi.sessionId, value: 'show-quality-monitor');
+              ffi.qualityMonitorModel.checkShowQualityMonitor(ffi.sessionId);
+            },
+            child: Container(
+              margin: const EdgeInsets.only(right: 6),
+              padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
+              decoration: BoxDecoration(
+                color: isDark
+                    ? Colors.white.withOpacity(0.07)
+                    : Colors.black.withOpacity(0.05),
+                borderRadius: BorderRadius.circular(5),
+              ),
+              child: Row(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  Icon(
+                    direct == false
+                        ? Icons.cloud_done_rounded
+                        : Icons.verified_user_rounded,
+                    size: 13.5,
+                    color: direct == false
+                        ? const Color(0xFF38BDF8)
+                        : const Color(0xFF22C55E),
+                  ),
+                  const SizedBox(width: 5),
+                  Text(
+                    id,
+                    style: TextStyle(
+                      fontSize: 12,
+                      fontWeight: FontWeight.w600,
+                      color: isDark ? Colors.white : const Color(0xFF1F2937),
+                    ),
+                  ),
+                  if (delayMs != null) ...[
+                    const SizedBox(width: 6),
+                    Container(
+                      padding: const EdgeInsets.symmetric(
+                          horizontal: 5, vertical: 1),
+                      decoration: BoxDecoration(
+                        color: pingColor.withOpacity(0.18),
+                        borderRadius: BorderRadius.circular(4),
+                      ),
+                      child: Text(
+                        '${delayMs}ms',
+                        style: TextStyle(
+                          fontSize: 10.5,
+                          fontWeight: FontWeight.w700,
+                          color: pingColor,
+                        ),
+                      ),
+                    ),
+                  ],
+                ],
+              ),
             ),
           ),
-        ],
+        );
+      },
+    );
+  }
+}
+
+class _ElevateQuickButton extends StatelessWidget {
+  final FFI ffi;
+  const _ElevateQuickButton({Key? key, required this.ffi}) : super(key: key);
+
+  @override
+  Widget build(BuildContext context) {
+    return AnimatedBuilder(
+      animation: Listenable.merge([ffi.ffiModel, ffi.elevationModel]),
+      builder: (context, _) {
+        final canShow = ffi.ffiModel.permissions['keyboard'] != false &&
+            ffi.elevationModel.showRequestMenu;
+        if (!canShow) return const Offstage();
+        return _IconMenuButton(
+          icon: const Icon(
+            Icons.admin_panel_settings_rounded,
+            color: Colors.white,
+            size: 16,
+          ),
+          tooltip: 'Pedir permissão de Administrador (UAC)',
+          onPressed: () =>
+              showRequestElevationDialog(ffi.sessionId, ffi.dialogManager),
+          color: const Color(0xFFD97706),
+          hoverColor: const Color(0xFFB45309),
+        );
+      },
+    );
+  }
+}
+
+class _CtrlAltDelQuickButton extends StatelessWidget {
+  final FFI ffi;
+  const _CtrlAltDelQuickButton({Key? key, required this.ffi})
+      : super(key: key);
+
+  @override
+  Widget build(BuildContext context) {
+    return AnimatedBuilder(
+      animation: ffi.ffiModel,
+      builder: (context, _) {
+        final pi = ffi.ffiModel.pi;
+        final canShow = !ffi.ffiModel.viewOnly &&
+            ffi.ffiModel.keyboard &&
+            (pi.platform == kPeerPlatformLinux || pi.sasEnabled);
+        if (!canShow) return const Offstage();
+        return _IconMenuButton(
+          icon: const Icon(
+            Icons.security_rounded,
+            color: Colors.white,
+            size: 15,
+          ),
+          tooltip: 'Enviar Ctrl + Alt + Del (Gerenciador de Tarefas)',
+          onPressed: () => bind.sessionCtrlAltDel(sessionId: ffi.sessionId),
+          color: _ToolbarTheme.inactiveColor,
+          hoverColor: _ToolbarTheme.hoverBlueColor,
+        );
+      },
+    );
+  }
+}
+
+class _PasteKeystrokesQuickButton extends StatelessWidget {
+  final FFI ffi;
+  const _PasteKeystrokesQuickButton({Key? key, required this.ffi})
+      : super(key: key);
+
+  @override
+  Widget build(BuildContext context) {
+    return AnimatedBuilder(
+      animation: ffi.ffiModel,
+      builder: (context, _) {
+        final canShow = ffi.ffiModel.pi.platform != kPeerPlatformAndroid &&
+            ffi.ffiModel.permissions['keyboard'] != false &&
+            !ffi.ffiModel.viewOnly;
+        if (!canShow) return const Offstage();
+        return _IconMenuButton(
+          icon: const Icon(
+            Icons.content_paste_go_rounded,
+            color: Colors.white,
+            size: 15,
+          ),
+          tooltip: 'Digitar texto copiado (funciona em telas de login/UAC)',
+          onPressed: () async {
+            final data = await Clipboard.getData(Clipboard.kTextPlain);
+            final text = data?.text ?? '';
+            if (text.isEmpty) {
+              showToast('Área de transferência vazia.');
+              return;
+            }
+            bind.sessionInputString(sessionId: ffi.sessionId, value: text);
+            showToast('Texto enviado como digitação.');
+          },
+          color: _ToolbarTheme.inactiveColor,
+          hoverColor: _ToolbarTheme.hoverBlueColor,
+        );
+      },
+    );
+  }
+}
+
+class _QualityQuickButton extends StatefulWidget {
+  final FFI ffi;
+  const _QualityQuickButton({Key? key, required this.ffi}) : super(key: key);
+
+  @override
+  State<_QualityQuickButton> createState() => _QualityQuickButtonState();
+}
+
+class _QualityQuickButtonState extends State<_QualityQuickButton> {
+  String _quality = kRemoteImageQualityBalanced;
+
+  @override
+  void initState() {
+    super.initState();
+    _loadQuality();
+  }
+
+  Future<void> _loadQuality() async {
+    final current =
+        await bind.sessionGetImageQuality(sessionId: widget.ffi.sessionId);
+    if (mounted && current != null && current.isNotEmpty) {
+      setState(() => _quality = current);
+    }
+  }
+
+  Future<void> _cycleQuality() async {
+    final next = _quality == kRemoteImageQualityBest
+        ? kRemoteImageQualityLow
+        : _quality == kRemoteImageQualityLow
+            ? kRemoteImageQualityBalanced
+            : kRemoteImageQualityBest;
+    await bind.sessionSetImageQuality(
+        sessionId: widget.ffi.sessionId, value: next);
+    if (mounted) {
+      setState(() => _quality = next);
+    }
+    final label = next == kRemoteImageQualityBest
+        ? 'Qualidade: Nítido (Alta)'
+        : next == kRemoteImageQualityLow
+            ? 'Qualidade: Fluido (Baixa latência)'
+            : 'Qualidade: Balanceado';
+    showToast(label);
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final isBest = _quality == kRemoteImageQualityBest;
+    final isLow = _quality == kRemoteImageQualityLow;
+    return _IconMenuButton(
+      icon: Icon(
+        isBest
+            ? Icons.hd_rounded
+            : isLow
+                ? Icons.speed_rounded
+                : Icons.tune_rounded,
+        color: Colors.white,
+        size: 16,
       ),
+      tooltip: isBest
+          ? 'Qualidade: Nítido (clique para Fluido)'
+          : isLow
+              ? 'Qualidade: Fluido (clique para Balanceado)'
+              : 'Qualidade: Balanceado (clique para Nítido)',
+      onPressed: _cycleQuality,
+      color: isBest
+          ? const Color(0xFF0EA5E9)
+          : isLow
+              ? const Color(0xFF16A34A)
+              : _ToolbarTheme.inactiveColor,
+      hoverColor: _ToolbarTheme.hoverBlueColor,
+    );
+  }
+}
+
+class _MuteAudioQuickButton extends StatefulWidget {
+  final FFI ffi;
+  const _MuteAudioQuickButton({Key? key, required this.ffi}) : super(key: key);
+
+  @override
+  State<_MuteAudioQuickButton> createState() => _MuteAudioQuickButtonState();
+}
+
+class _MuteAudioQuickButtonState extends State<_MuteAudioQuickButton> {
+  bool _muted = false;
+
+  @override
+  void initState() {
+    super.initState();
+    _muted = bind.sessionGetToggleOptionSync(
+        sessionId: widget.ffi.sessionId, arg: 'disable-audio');
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    if (widget.ffi.ffiModel.permissions['audio'] == false) {
+      return const Offstage();
+    }
+    return _IconMenuButton(
+      icon: Icon(
+        _muted ? Icons.volume_off_rounded : Icons.volume_up_rounded,
+        color: Colors.white,
+        size: 15,
+      ),
+      tooltip: _muted ? 'Som remoto mutado (clique para ativar)' : 'Silenciar som remoto',
+      onPressed: () async {
+        await bind.sessionToggleOption(
+            sessionId: widget.ffi.sessionId, value: 'disable-audio');
+        if (mounted) {
+          setState(() {
+            _muted = bind.sessionGetToggleOptionSync(
+                sessionId: widget.ffi.sessionId, arg: 'disable-audio');
+          });
+        }
+      },
+      color: _muted ? _ToolbarTheme.redColor : _ToolbarTheme.inactiveColor,
+      hoverColor:
+          _muted ? _ToolbarTheme.hoverRedColor : _ToolbarTheme.hoverBlueColor,
     );
   }
 }
@@ -1237,7 +1524,7 @@ class _MonitorMenu extends StatelessWidget {
   }) : super(key: key);
 
   bool get showMonitorsToolbar =>
-      bind.mainGetUserDefaultOption(key: kKeyShowMonitorsToolbar) == 'Y';
+      bind.mainGetUserDefaultOption(key: kKeyShowMonitorsToolbar) != 'N';
 
   bool get supportIndividualWindows =>
       !isWeb && ffi.ffiModel.pi.isSupportMultiDisplay;

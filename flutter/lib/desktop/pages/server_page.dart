@@ -189,7 +189,7 @@ class ConnectionManagerState extends State<ConnectionManager>
               buildTitleBar(),
               Expanded(
                 child: Center(
-                  child: Text(translate("Waiting")),
+                  child: Text('Aguardando conexão...'),
                 ),
               ),
             ],
@@ -680,16 +680,13 @@ class _CmHeaderState extends State<_CmHeader>
       height: 68,
       alignment: Alignment.center,
       decoration: BoxDecoration(
-        color: _kAnyDeskRed,
-        borderRadius: BorderRadius.circular(6.0),
+        color: const Color(0xFF1E293B),
+        borderRadius: BorderRadius.circular(10.0),
+        border: Border.all(color: const Color(0xFF3B82F6).withOpacity(0.45)),
       ),
-      child: Text(
-        client.name.isNotEmpty ? client.name[0].toUpperCase() : 'S',
-        style: const TextStyle(
-          fontWeight: FontWeight.bold,
-          color: Colors.white,
-          fontSize: 34,
-        ),
+      child: ClipRRect(
+        borderRadius: BorderRadius.circular(8.0),
+        child: loadIcon(48),
       ),
     );
   }
@@ -814,7 +811,7 @@ class _PrivilegeBoardState extends State<_PrivilegeBoard> {
                             client.keyboard = enabled;
                           });
                         },
-                        translate('Enable keyboard/mouse'),
+                        'Permitir teclado e mouse',
                         canModify: canModifyPermission,
                       ),
                       buildPermissionIcon(
@@ -829,7 +826,7 @@ class _PrivilegeBoardState extends State<_PrivilegeBoard> {
                             client.clipboard = enabled;
                           });
                         },
-                        translate('Enable clipboard'),
+                        'Permitir área de transferência (copiar/colar)',
                         canModify: canModifyPermission,
                       ),
                       buildPermissionIcon(
@@ -844,7 +841,7 @@ class _PrivilegeBoardState extends State<_PrivilegeBoard> {
                             client.audio = enabled;
                           });
                         },
-                        translate('Enable audio'),
+                        'Permitir áudio do computador',
                         canModify: canModifyPermission,
                       ),
                       buildPermissionIcon(
@@ -859,7 +856,7 @@ class _PrivilegeBoardState extends State<_PrivilegeBoard> {
                             client.file = enabled;
                           });
                         },
-                        translate('Enable file copy and paste'),
+                        'Permitir transferência de arquivos',
                         canModify: canModifyPermission,
                       ),
                       buildPermissionIcon(
@@ -874,7 +871,7 @@ class _PrivilegeBoardState extends State<_PrivilegeBoard> {
                             client.restart = enabled;
                           });
                         },
-                        translate('Enable remote restart'),
+                        'Permitir reinicialização remota',
                         canModify: canModifyPermission,
                       ),
                       buildPermissionIcon(
@@ -889,7 +886,7 @@ class _PrivilegeBoardState extends State<_PrivilegeBoard> {
                             client.recording = enabled;
                           });
                         },
-                        translate('Enable recording session'),
+                        'Permitir gravação de sessão',
                         canModify: canModifyPermission,
                       ),
                       // only windows support block input
@@ -906,7 +903,7 @@ class _PrivilegeBoardState extends State<_PrivilegeBoard> {
                               client.blockInput = enabled;
                             });
                           },
-                          translate('Enable blocking user input'),
+                          'Permitir bloqueio de teclado/mouse',
                           canModify: canModifyPermission,
                         ),
                       if (bind.mainSupportedPrivacyModeImpls() != '[]')
@@ -922,7 +919,7 @@ class _PrivilegeBoardState extends State<_PrivilegeBoard> {
                               client.privacyMode = enabled;
                             });
                           },
-                          translate('Enable privacy mode'),
+                          'Permitir modo privacidade',
                           canModify: canModifyPermission,
                         )
                     ],
@@ -1094,6 +1091,7 @@ class _CmControlPanel extends StatelessWidget {
             color: _kAnyDeskBlue,
             onClick: () {
               handleElevate(context);
+              windowManager.setAlwaysOnTop(false);
               windowManager.minimize();
             },
             icon: const Icon(
@@ -1111,7 +1109,7 @@ class _CmControlPanel extends StatelessWidget {
               child: buildButton(context,
                   color: _kAnyDeskRed,
                   onClick: handleDisconnect,
-                  text: 'Desconectar',
+                  text: 'Encerrar suporte',
                   icon: const Icon(
                     Icons.link_off_rounded,
                     color: Colors.white,
@@ -1156,20 +1154,22 @@ class _CmControlPanel extends StatelessWidget {
           offstage: !showElevation || !showAccept,
           child: buildButton(
             context,
-            color: _kAnyDeskGreen,
+            color: const Color(0xFF16A34A),
             onClick: () {
               handleAccept(context);
               handleElevate(context);
+              windowManager.setAlwaysOnTop(false);
               windowManager.minimize();
             },
-            text: 'Aceitar como Admin',
+            text: 'Aceitar como Admin (Recomendado)',
             icon: const Icon(
               Icons.verified_user_rounded,
               color: Colors.white,
               size: 17,
             ),
             textColor: Colors.white,
-            tooltip: 'accept_and_elevate_btn_tooltip',
+            tooltip:
+                'Permite que o suporte interaja com janelas de Administrador (UAC) e instaladores sem travar.',
           ),
         ),
         Row(
@@ -1179,12 +1179,15 @@ class _CmControlPanel extends StatelessWidget {
               Expanded(
                 child: buildButton(
                   context,
-                  color: _kAnyDeskGreen,
+                  color: showElevation
+                      ? const Color(0xFF2563EB)
+                      : const Color(0xFF16A34A),
                   onClick: () {
                     handleAccept(context);
+                    windowManager.setAlwaysOnTop(false);
                     windowManager.minimize();
                   },
-                  text: 'Aceitar',
+                  text: showElevation ? 'Aceitar (padrão)' : 'Aceitar',
                   textColor: Colors.white,
                 ),
               ),

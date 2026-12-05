@@ -11,16 +11,16 @@ Widget getConnectionPageTitle(BuildContext context, bool isWeb) {
           child: Row(
         children: [
           AutoSizeText(
-            translate('Control Remote Desktop'),
+            'Conectar ao cliente',
             maxLines: 1,
             style: Theme.of(context)
                 .textTheme
                 .titleLarge
-                ?.merge(TextStyle(height: 1)),
-          ).marginOnly(right: 4),
+                ?.merge(TextStyle(height: 1, fontWeight: FontWeight.w700)),
+          ).marginOnly(right: 6),
           Tooltip(
-            waitDuration: Duration(milliseconds: 300),
-            message: translate(isWeb ? "web_id_input_tip" : "id_input_tip"),
+            waitDuration: Duration(milliseconds: 250),
+            message: 'Digite o ID do cliente e clique em Conectar. Não é necessário senha.',
             child: Icon(
               Icons.help_outline_outlined,
               size: 16,
